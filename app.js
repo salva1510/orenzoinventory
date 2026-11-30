@@ -252,6 +252,7 @@ const WAYBILL_ALIASES={
  "milkjersey":"jerseyfullcreammilk",
  "drageesgold":"dragesbottlegold",
  "goyaspread":"goyahazelnut",
+ "goyahazelnut":"goyahazelnut",
  "jimmcoffee":"jimscoffee",
  "myrahydrating":"myralotion",
  "motsapple":"mottsapple",
