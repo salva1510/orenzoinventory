@@ -81,10 +81,22 @@ function render(){
  $("alertStrip").hidden=products.length===0;
  $("alertText").textContent=`${$("lowCount").textContent} product(s) with zero/low stock · ${$("expiredCount").textContent} expired product(s).`;
 }
+const LAST_CATEGORY_KEY="orenzo_inventory_last_category_v1";
+function refreshProductCategoryOptions(selected=""){
+ const select=$("category");
+ const categories=[...new Set(products.map(p=>String(p.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ if(selected&&!categories.includes(selected))categories.push(selected);
+ select.innerHTML=categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+ if(!categories.length)select.innerHTML='<option value="Others">Others</option>';
+ if(selected)select.value=selected;
+}
 function openProduct(p=null){
  $("productForm").reset();$("productId").value=p?.id||"";
  $("dialogTitle").textContent=p?"Edit Product":"Add Product";
- $("name").value=p?.name||"";$("category").value=p?.category||"Cheese";$("barcode").value=p?.barcode||"";
+ const lastCategory=localStorage.getItem(LAST_CATEGORY_KEY)||"";
+ const preferred=p?.category||(lastCategory||"Cheese");
+ refreshProductCategoryOptions(preferred);
+ $("name").value=p?.name||"";$("category").value=preferred;$("barcode").value=p?.barcode||"";
  $("quantity").value=p?.quantity??0;$("reorder").value=p?.reorder??0;$("unit").value=p?.unit||"pcs";
  $("expiry").value=p?.expiry||"";$("notes").value=p?.notes||"";$("productDialog").showModal();
 }
@@ -100,7 +112,9 @@ $("closeDialog").onclick=$("cancelDialog").onclick=()=>$("productDialog").close(
 $("closeMovement").onclick=$("cancelMovement").onclick=()=>$("movementDialog").close();
 $("productForm").onsubmit=e=>{
  e.preventDefault();const id=$("productId").value||crypto.randomUUID();
- const p={id,name:$("name").value.trim(),category:$("category").value,barcode:$("barcode").value.trim(),quantity:Number($("quantity").value),reorder:Number($("reorder").value),unit:$("unit").value,expiry:$("expiry").value,notes:$("notes").value.trim()};
+ const selectedCategory=$("category").value;
+ const p={id,name:$("name").value.trim(),category:selectedCategory,barcode:$("barcode").value.trim(),quantity:Number($("quantity").value),reorder:Number($("reorder").value),unit:$("unit").value,expiry:$("expiry").value,notes:$("notes").value.trim()};
+ localStorage.setItem(LAST_CATEGORY_KEY,selectedCategory);
  const i=products.findIndex(x=>x.id===id);if(i>=0)products[i]=p;else products.push(p);
  $("productDialog").close();save();
 };
