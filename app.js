@@ -239,7 +239,7 @@ const WAYBILL_ALIASES={
 };
 const WAYBILL_TARGET_FILTERS={
  "easymeltsliced":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
- "hansungpork":p=>String(p.category||"").trim().toLowerCase()==="canned goods",
+ "hansungpork":p=>String(p.category||"").trim().toLowerCase()==="canned goods"&&Number(p.quantity)===Math.max(...products.filter(x=>normalizeWaybillName(x.name)==="hansungpork"&&String(x.category||"").trim().toLowerCase()==="canned goods").map(x=>Number(x.quantity)||0)),
  "suavesoap":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
  "magnoliaquickmelt":p=>String(p.category||"").trim().toLowerCase()==="cheese"
 };
