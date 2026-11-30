@@ -306,11 +306,11 @@ $("waybillFile").onchange=async e=>{
   const eligible=WAYBILL_SKIP_NAMES.has(normalizeWaybillName(row.name))?[]:products.filter(p=>waybillMatchKey(p.name)===waybillMatchKey(row.name)&&!excludedWaybillCategory(p.category)&&(!targetFilter||targetFilter(p)));
   const allNamed=products.filter(p=>normalizeWaybillName(p.name)===normalizeWaybillName(row.name));
   let status="No exact match",product=null;
-  if(eligible.length===1){product=eligible[0];const enough=Number(product.quantity)>=row.qty;const approvedZeroStock=WAYBILL_ZERO_STOCK_NAMES.has(normalizeWaybillName(product.name));status=enough?"Ready":approvedZeroStock?`Shortage — will set to 0 (short ${row.qty-Number(product.quantity)})`:"Insufficient stock — skipped";}
+  if(eligible.length===1){product=eligible[0];const available=Number(product.quantity)||0;const shortage=Math.max(0,row.qty-available);status=shortage?`Insufficient — will deduct ${available} and set stock to 0 (short ${shortage})`:"Ready";}
   else if(eligible.length>1)status="Multiple eligible records";
   else if(allNamed.some(p=>excludedWaybillCategory(p.category)))status="Excluded category only";
   const approvedZeroStock=!!product&&WAYBILL_ZERO_STOCK_NAMES.has(normalizeWaybillName(product.name));
-  return {...row,productId:product?.id||"",category:product?.category||"",unit:product?.unit||"",onHand:product?Number(product.quantity):null,status,selected:!!product&&(Number(product.quantity)>=row.qty||approvedZeroStock)};
+  return {...row,productId:product?.id||"",category:product?.category||"",unit:product?.unit||"",onHand:product?Number(product.quantity):null,status,selected:!!product};
  });
  const ready=waybillRows.filter(r=>r.selected).length,qty=waybillRows.filter(r=>r.selected).reduce((n,r)=>n+r.qty,0);
  $("waybillSummary").textContent=`${files.length} file(s) loaded · ${waybillRows.length} unique items combined · ${ready} safe exact matches · ${qty.toLocaleString()} units ready · ${waybillRows.filter(r=>!r.selected).length} need review`;
@@ -325,15 +325,17 @@ $("waybillApply").onclick=async()=>{
  const selected=waybillRows.filter(r=>r.selected);
  if(!selected.length)return;
  for(const r of selected){const p=products.find(x=>x.id===r.productId);if(!p||excludedWaybillCategory(p.category)){alert("Nagbago ang stock o matching. I-refresh ang preview bago mag-apply.");return;}}
- const summary=selected.reduce((n,r)=>n+r.qty,0);
- if(!confirm(`I-Stock Out ang ${summary.toLocaleString()} units mula sa ${selected.length} matched products? Hindi gagalawin ang Store Supplies at Frozen Store.`))return;
+ const requested=selected.reduce((n,r)=>n+r.qty,0);
+ const actual=selected.reduce((n,r)=>{const p=products.find(x=>x.id===r.productId);return n+Math.min(Number(p.quantity)||0,r.qty);},0);
+ const shortageCount=selected.filter(r=>r.qty>(Number(products.find(p=>p.id===r.productId)?.quantity)||0)).length;
+ if(!confirm(`I-Stock Out ang ${selected.length} matched products? Actual stock na mababawas: ${actual.toLocaleString()} units. ${shortageCount} item(s) na kulang ang stock ay ibababa sa 0. Hindi gagalawin ang Store Supplies at Frozen Store.`))return;
  const before=selected.map(r=>({id:r.productId,quantity:Number(products.find(p=>p.id===r.productId).quantity)}));
- selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);const available=Number(p.quantity);const shortage=Math.max(0,r.qty-available);p.quantity=shortage&&WAYBILL_ZERO_STOCK_NAMES.has(normalizeWaybillName(p.name))?0:Math.max(0,available-r.qty);p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${r.qty}${shortage?` · shortage ${shortage}; set stock to 0`:""}`].filter(Boolean).join(" | ");});
+ selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);const available=Number(p.quantity)||0;const deducted=Math.min(available,r.qty);const shortage=Math.max(0,r.qty-available);p.quantity=Math.max(0,available-r.qty);p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${deducted}${shortage?` · requested ${r.qty}; shortage ${shortage}; set stock to 0`:""}`].filter(Boolean).join(" | ");});
  $("waybillApply").disabled=true;
  const ok=await syncCloudInventory();
  if(!ok){before.forEach(b=>{const p=products.find(x=>x.id===b.id);if(p)p.quantity=b.quantity;});localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();$("waybillApply").disabled=false;return;}
  prior.push(waybillFingerprint);localStorage.setItem(WAYBILL_IMPORTS_KEY,JSON.stringify(prior));
- alert(`Stock Out saved to cloud: ${selected.length} products, ${summary.toLocaleString()} units. Skipped ${waybillRows.length-selected.length} item(s) for review.`);
+ alert(`Stock Out saved to cloud: ${selected.length} products, ${actual.toLocaleString()} units actually deducted. ${shortageCount} item(s) with insufficient stock were set to 0. Skipped ${waybillRows.length-selected.length} unmatched or ambiguous item(s) for review.`);
  $("waybillDialog").close();
 };
 
