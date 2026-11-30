@@ -224,6 +224,7 @@ const WAYBILL_ALIASES={
  "blestcharcoal":"charcoalabsorber",
  "enchanteurpowder":"enchanteur",
  "magnoliaquickmelt":"magnoliaqm19kg",
+ "pizzamozarellashredded1kg":"shredded1kg",
  "bananamilkpercase":"bananamilk",
  "easyprocheesesauce":"easypro",
  "250gmozzarepacked":"superstretchymozza250g",
