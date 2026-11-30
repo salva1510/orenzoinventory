@@ -19,6 +19,7 @@
     <div class="brand"><div class="brand-mark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg><span>O</span></div><div><strong>ORENZO</strong><small>INVENTORY PRO</small></div></div>
     <div class="top-actions">
       <span id="cloudStatus" class="cloud-status">Local mode</span><button class="btn btn-ghost" id="cloudLoginBtn" type="button">Login / Sync</button><button class="btn btn-ghost" id="cloudSignOutBtn" type="button" hidden>Sign out</button><button class="btn btn-ghost" id="installAppBtn" type="button" hidden>Install App</button>
+      <button class="btn btn-ghost" id="stockInImportBtn" type="button">Import Stock In Excel</button>
       <button class="btn btn-ghost" id="waybillImportBtn" type="button">Waybill Stock Out</button>
       <button class="btn btn-ghost" id="importBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v4h16v-4"/></svg>Import CSV</button>
       <button class="btn btn-gold" id="addProductBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add Product</button>
@@ -106,6 +107,24 @@
     </form>
   </dialog>
 
+  <dialog id="stockInImportDialog" class="wide-dialog waybill-dialog">
+    <div class="waybill-header">
+      <div class="waybill-brand-icon">＋</div>
+      <div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · BULK STOCK IN</p><h2>Import Stock In</h2><p>Upload CSV or Excel, review matches, then apply stock additions.</p></div>
+      <button type="button" class="close-btn" id="stockInClose" aria-label="Close">×</button>
+    </div>
+    <div class="waybill-content">
+      <div class="waybill-intro"><strong>Import Stock In report</strong><span>CSV or Excel (.xlsx) with Item and Qty columns. If Date is present, you can filter the import date. Duplicate file imports are blocked on this browser.</span></div>
+      <label class="waybill-file-label"><span class="waybill-file-title">SELECT STOCK IN FILE</span><input id="stockInFile" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><small>Only selected rows with a valid product match will be eligible to add stock.</small></label>
+      <div id="stockInSummary" class="waybill-summary">Pumili ng CSV o Excel file para simulan.</div>
+      <div class="waybill-table-card">
+        <div class="waybill-table-heading"><strong>Product matching review</strong><span>Choose the correct inventory record and unit for each row</span></div>
+        <div class="table-wrap waybill-table-wrap"><table><thead><tr><th>Date</th><th>File item</th><th>Qty</th><th>Inventory product / unit</th><th>Current stock</th><th>Status</th></tr></thead><tbody id="stockInRows"></tbody></table></div>
+      </div>
+      <div class="waybill-note"><span>ⓘ</span><p>Walang mababago sa stock hangga't hindi pinipindot ang Apply Stock In. Siguraduhing tama ang product at unit bago mag-apply.</p></div>
+    </div>
+    <div class="waybill-footer"><span>Review all matched products before applying.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="stockInCancel">Cancel</button><button type="button" class="btn btn-gold" id="stockInApply" disabled>Apply Stock In</button></div></div>
+  </dialog>
   <dialog id="waybillDialog" class="wide-dialog waybill-dialog">
     <div class="waybill-header">
       <div class="waybill-brand-icon">↗</div>
