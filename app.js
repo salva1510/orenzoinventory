@@ -223,6 +223,7 @@ const WAYBILL_ALIASES={
  "cadburyinnerbox":"cadburydairymilk11g",
  "blestcharcoal":"charcoalabsorber",
  "enchanteurpowder":"enchanteur",
+ "magnoliaquickmelt":"magnoliaqm19kg",
  "bananamilkpercase":"bananamilk",
  "easyprocheesesauce":"easypro",
  "250gmozzarepacked":"superstretchymozza250g",
