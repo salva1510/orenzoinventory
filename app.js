@@ -475,7 +475,7 @@ $("stockInFile").onchange=async e=>{
  });
  stockInRows=[...grouped.values()].map((r,index)=>{
   const key=stockInNorm(r.name);
-  let matches=products.filter(p=>stockInNorm(p.name)===key);
+  let matches=products.filter(p=>waybillMatchKey(p.name)===waybillMatchKey(r.name)||stockInNorm(p.name)===key);
   if(r.unit)matches=matches.filter(p=>String(p.unit||"").toLowerCase()===r.unit.toLowerCase());
   return {...r,index,matchIds:matches.map(p=>p.id),productId:matches.length===1?matches[0].id:"",status:matches.length===1?"Ready":matches.length>1?"Choose product/unit":"No exact match"};
  });
