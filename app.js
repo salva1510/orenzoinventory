@@ -108,6 +108,20 @@ function openMovement(id,type){
 }
 let movementType="in";
 $("addProductBtn").onclick=()=>openProduct();$("emptyAddBtn").onclick=()=>openProduct();
+document.addEventListener("keydown",e=>{
+ const key=e.key.toLowerCase();
+ const typing=e.target.matches("input,textarea,select,[contenteditable='true']");
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="a"&&!$("productDialog").open){
+  if(typing)return;
+  e.preventDefault();openProduct();return;
+ }
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="s"&&$("productDialog").open){
+  e.preventDefault();
+  const form=$("productForm");
+  if(form.requestSubmit)form.requestSubmit();
+  else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+ }
+});
 $("closeDialog").onclick=$("cancelDialog").onclick=()=>$("productDialog").close();
 $("closeMovement").onclick=$("cancelMovement").onclick=()=>$("movementDialog").close();
 $("productForm").onsubmit=e=>{
