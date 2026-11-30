@@ -220,6 +220,7 @@ const WAYBILL_ALIASES={
  "topchiz":"topchees",
  "finetti":"finettihazelnut200g",
  "anchor":"anchorcc",
+ "pistachio":"pistacio",
  "cocoapowder":"cocoatub",
  "creamcheesespread":"creamcheesespread500g",
  "burgersauce":"burgersauce35kg",
