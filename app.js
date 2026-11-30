@@ -218,7 +218,7 @@ const WAYBILL_ALIASES={
  "cadburrycelebrations":"cadburycelebration",
  "hersheycookiesncreme":"hersheycookiesandcream",
  "jimmcoffee":"jimscoffee",
- "kewpier oasted1l":"kewpier oasted1ltr",
+ "kewpieroasted1l":"kewpieroasted1ltr",
  "palettablueberry":"paletablueberry",
  "quickmelttub":"quickmeltcheesetub",
  "speculoos":"speculos",
