@@ -205,8 +205,8 @@ const WAYBILL_ALIASES={
  "swakcheese500g":"swak500g",
  "palettastrawberry":"paletastrawberry",
  "tobleronejar":"tobleroneinjar",
- "arlaspead140g":"arlaspead140grms",
- "arlaspread140g":"arlaspead140grms",
+ "arlaspread140g":"arlaspread140grms",
+ "arlaspread140g":"arlaspread140grms",
  "magicbobasquishy":"magicboobasquizy",
  "magnoliaquickmelt":"magnoliaqm19kg",
  "merryladywhipyellow":"merryladywhiptoppings"
