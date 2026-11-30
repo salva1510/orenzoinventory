@@ -415,6 +415,115 @@ $("waybillApply").onclick=async()=>{
  $("waybillDialog").close();
 };
 
+
+// BULK STOCK IN IMPORT — review and confirm before cloud update.
+let stockInRows=[],stockInFingerprint="";
+const STOCK_IN_IMPORTS_KEY="orenzo_stock_in_imports_v1";
+const stockInNorm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+$("stockInImportBtn").onclick=()=>{
+ $("stockInFile").value="";$("stockInRows").innerHTML="";
+ $("stockInSummary").textContent="Pumili ng CSV o Excel file para simulan.";
+ $("stockInApply").disabled=true;stockInRows=[];stockInFingerprint="";
+ $("stockInImportDialog").showModal();
+};
+$("stockInClose").onclick=$("stockInCancel").onclick=()=>$("stockInImportDialog").close();
+$("stockInFile").onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!currentCloudUser){alert("Mag-login muna at tiyaking Cloud synced bago mag-import.");e.target.value="";return;}
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(!["csv","xlsx"].includes(ext)){alert("CSV at Excel .xlsx files lang ang supported.");return;}
+ const bytes=await file.arrayBuffer();
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ stockInFingerprint=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const prior=JSON.parse(localStorage.getItem(STOCK_IN_IMPORTS_KEY)||"[]");
+ if(prior.includes(stockInFingerprint)){alert("Na-import na ang file na ito sa browser na ito. Duplicate Stock In blocked.");return;}
+ let raw=[];
+ if(ext==="csv") raw=parseCSV(new TextDecoder().decode(bytes));
+ else{
+  if(!window.ExcelJS){alert("Hindi ma-load ang Excel reader. I-refresh ang page at subukan ulit.");return;}
+  const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(bytes);
+  let found=false;
+  for(const sheet of workbook.worksheets){
+   for(let rn=1;rn<=Math.min(sheet.rowCount,40);rn++){
+    const vals=sheet.getRow(rn).values.slice(1).map(v=>String(v??"").trim());
+    const heads=vals.map(v=>v.toLowerCase());
+    if(heads.includes("item")&&heads.includes("qty")){
+     raw.push(vals);
+     for(let n=rn+1;n<=sheet.rowCount;n++){
+      const row=sheet.getRow(n).values.slice(1).map(v=>v==null?"":(typeof v==="object"&&"text" in v?v.text:String(v)));
+      if(row.some(v=>String(v??"").trim()))raw.push(row);
+     }
+     found=true;break;
+    }
+   }
+   if(found)break;
+  }
+  if(!found){alert("Hindi makita ang Item at Qty columns sa Excel file.");return;}
+ }
+ if(raw.length<2){alert("Walang valid na item rows.");return;}
+ const headers=raw[0].map(v=>String(v??"").trim().toLowerCase());
+ const itemCol=headers.indexOf("item"),qtyCol=headers.indexOf("qty"),dateCol=headers.indexOf("date"),unitCol=headers.indexOf("unit");
+ if(itemCol<0||qtyCol<0){alert("Kailangan ang Item at Qty columns.");return;}
+ const grouped=new Map();
+ raw.slice(1).forEach(row=>{
+  const name=String(row[itemCol]||"").trim(),qty=Number(String(row[qtyCol]||"").replace(/,/g,""));
+  if(!name||!Number.isFinite(qty)||qty<=0)return;
+  const date=dateCol>=0?String(row[dateCol]||"").trim():"";
+  const unit=unitCol>=0?String(row[unitCol]||"").trim():"";
+  const key=[date,name,unit].join("|");
+  const old=grouped.get(key)||{name,qty:0,date,unit};old.qty+=qty;grouped.set(key,old);
+ });
+ stockInRows=[...grouped.values()].map((r,index)=>{
+  const key=stockInNorm(r.name);
+  let matches=products.filter(p=>stockInNorm(p.name)===key);
+  if(r.unit)matches=matches.filter(p=>String(p.unit||"").toLowerCase()===r.unit.toLowerCase());
+  return {...r,index,matchIds:matches.map(p=>p.id),productId:matches.length===1?matches[0].id:"",status:matches.length===1?"Ready":matches.length>1?"Choose product/unit":"No exact match"};
+ });
+ renderStockInImport();
+};
+function renderStockInImport(){
+ const ready=stockInRows.filter(r=>r.productId).length;
+ const total=stockInRows.filter(r=>r.productId).reduce((n,r)=>n+r.qty,0);
+ $("stockInSummary").textContent=`${stockInRows.length} file rows · ${ready} matched · ${total.toLocaleString()} units ready · ${stockInRows.length-ready} need review`;
+ $("stockInRows").innerHTML=stockInRows.map(r=>{
+  const options=products.filter(p=>r.matchIds.includes(p.id));
+  const select=options.length?'<select data-stockin-row="'+r.index+'" aria-label="Choose inventory product"><option value="">Choose product…</option>'+options.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===r.productId?'selected':'')+'>'+esc(p.name)+' · '+esc(p.unit)+' · on hand '+Number(p.quantity).toLocaleString()+'</option>').join("")+'</select>':'—';
+  const p=products.find(x=>x.id===r.productId);
+  return '<tr><td>'+esc(r.date||"—")+'</td><td>'+esc(r.name)+'</td><td>'+r.qty.toLocaleString()+'</td><td>'+select+'</td><td>'+(p?Number(p.quantity).toLocaleString()+" "+esc(p.unit):"—")+'</td><td>'+esc(r.status)+'</td></tr>';
+ }).join("");
+ $("stockInRows").querySelectorAll("select[data-stockin-row]").forEach(sel=>sel.onchange=()=>{
+  const row=stockInRows.find(x=>x.index===Number(sel.dataset.stockinRow));if(!row)return;
+  row.productId=sel.value;row.status=sel.value?"Ready":"Choose product/unit";renderStockInImport();
+ });
+ $("stockInApply").disabled=ready===0||!stockInFingerprint;
+}
+$("stockInApply").onclick=async()=>{
+ if(!currentCloudUser||!stockInFingerprint)return;
+ const prior=JSON.parse(localStorage.getItem(STOCK_IN_IMPORTS_KEY)||"[]");
+ if(prior.includes(stockInFingerprint)){alert("Duplicate import blocked.");return;}
+ const selected=stockInRows.filter(r=>r.productId);
+ if(!selected.length)return;
+ const changes=selected.map(r=>({row:r,p:products.find(p=>p.id===r.productId)}));
+ if(changes.some(x=>!x.p)){alert("May nagbago sa product matching. I-refresh ang preview.");return;}
+ const total=selected.reduce((n,r)=>n+r.qty,0);
+ if(!confirm(`I-Stock In ang ${selected.length} products na may kabuuang ${total.toLocaleString()} units? Hindi isasama ang ${stockInRows.length-selected.length} unmatched o hindi pa napipiling rows.`))return;
+ const before=changes.map(x=>({id:x.p.id,quantity:Number(x.p.quantity)||0,notes:x.p.notes||""}));
+ changes.forEach(({row,p})=>{
+  p.quantity=(Number(p.quantity)||0)+row.qty;
+  p.notes=[p.notes||"",`Bulk Stock In ${row.date||"file import"} · ${row.qty} ${p.unit} · ${stockInFingerprint.slice(0,12)}`].filter(Boolean).join(" | ");
+ });
+ $("stockInApply").disabled=true;
+ const ok=await syncCloudInventory();
+ if(!ok){
+  before.forEach(b=>{const p=products.find(x=>x.id===b.id);if(p){p.quantity=b.quantity;p.notes=b.notes;}});
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
+  $("stockInApply").disabled=false;return;
+ }
+ prior.push(stockInFingerprint);localStorage.setItem(STOCK_IN_IMPORTS_KEY,JSON.stringify(prior));
+ alert(`Stock In saved to cloud: ${selected.length} products, ${total.toLocaleString()} units added. Skipped ${stockInRows.length-selected.length} unmatched or unselected rows.`);
+ $("stockInImportDialog").close();
+};
+
 function parseCSV(s){const rows=[];let row=[],field="",quoted=false;for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(c==='"'&&quoted&&n==='"'){field+='"';i++;}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){row.push(field);field="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&n==="\n")i++;row.push(field);rows.push(row);row=[];field="";}else field+=c;}if(field.length||row.length){row.push(field);rows.push(row);}return rows;}
 
 const SUPABASE_URL="https://ndkczlqytrlifllhviuw.supabase.co";
