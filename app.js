@@ -219,6 +219,7 @@ const WAYBILL_ALIASES={
  "swakcheese500g":"swak500g",
  "merryladywhipyellow":"merryladywhiptoppings",
  "palettastrawberry":"paletastrawberry",
+ "crumbsspeculoos":"speculoscrumbs",
  "bananamilkpercase":"bananamilk",
  "easyprocheesesauce":"easypro",
  "250gmozzarepacked":"superstretchymozza250g",
