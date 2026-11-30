@@ -231,15 +231,16 @@ $("waybillFile").onchange=async e=>{
   const eligible=products.filter(p=>waybillMatchKey(p.name)===waybillMatchKey(row.name)&&!excludedWaybillCategory(p.category));
   const allNamed=products.filter(p=>normalizeWaybillName(p.name)===normalizeWaybillName(row.name));
   let status="No exact match",product=null;
-  if(eligible.length===1){product=eligible[0];status=Number(product.quantity)>=row.qty?"Ready":`Shortage — will set to 0 (short ${row.qty-Number(product.quantity)})`;}
+  if(eligible.length===1){product=eligible[0];const enough=Number(product.quantity)>=row.qty;const approvedZeroStock=normalizeWaybillName(product.name)==="regularcheestub";status=enough?"Ready":approvedZeroStock?`Shortage — will set to 0 (short ${row.qty-Number(product.quantity)})`:"Insufficient stock — skipped";}
   else if(eligible.length>1)status="Multiple eligible records";
   else if(allNamed.some(p=>excludedWaybillCategory(p.category)))status="Excluded category only";
-  return {...row,productId:product?.id||"",category:product?.category||"",unit:product?.unit||"",onHand:product?Number(product.quantity):null,status,selected:!!product};
+  const approvedZeroStock=!!product&&normalizeWaybillName(product.name)==="regularcheestub";
+  return {...row,productId:product?.id||"",category:product?.category||"",unit:product?.unit||"",onHand:product?Number(product.quantity):null,status,selected:!!product&&(Number(product.quantity)>=row.qty||approvedZeroStock)};
  });
  const ready=waybillRows.filter(r=>r.selected).length,qty=waybillRows.filter(r=>r.selected).reduce((n,r)=>n+r.qty,0);
  $("waybillSummary").textContent=`${waybillRows.length} unique CSV items · ${ready} safe exact matches · ${qty.toLocaleString()} units ready · ${waybillRows.filter(r=>!r.selected).length} need review`;
  $("waybillRows").innerHTML=waybillRows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.qty.toLocaleString()}</td><td>${r.productId?esc(products.find(p=>p.id===r.productId)?.name):"—"}</td><td>${esc(r.category||"—")}</td><td>${r.onHand===null?"—":r.onHand.toLocaleString()+" "+esc(r.unit)}</td><td>${esc(r.status)}</td></tr>`).join("");
- $("waybillNote").textContent="Exact unique matches and approved aliases will be deducted. If requested quantity exceeds on-hand, the product will be set to 0. Store Supplies and Frozen Store are protected. Unmatched and ambiguous rows will be skipped.";
+ $("waybillNote").textContent="Exact unique matches and approved aliases will be deducted. Only Regular Cheestub may be set to 0 for the approved shortage. Other insufficient-stock items will be skipped. Store Supplies and Frozen Store are protected.";
  $("waybillApply").disabled=ready===0;
 };
 $("waybillApply").onclick=async()=>{
@@ -252,7 +253,7 @@ $("waybillApply").onclick=async()=>{
  const summary=selected.reduce((n,r)=>n+r.qty,0);
  if(!confirm(`I-Stock Out ang ${summary.toLocaleString()} units mula sa ${selected.length} matched products? Hindi gagalawin ang Store Supplies at Frozen Store.`))return;
  const before=selected.map(r=>({id:r.productId,quantity:Number(products.find(p=>p.id===r.productId).quantity)}));
- selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);const available=Number(p.quantity);const shortage=Math.max(0,r.qty-available);p.quantity=Math.max(0,available-r.qty);p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${r.qty}${shortage?` · shortage ${shortage}; set stock to 0`:""}`].filter(Boolean).join(" | ");});
+ selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);const available=Number(p.quantity);const shortage=Math.max(0,r.qty-available);p.quantity=shortage&&normalizeWaybillName(p.name)==="regularcheestub"?0:Math.max(0,available-r.qty);p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${r.qty}${shortage?` · shortage ${shortage}; set stock to 0`:""}`].filter(Boolean).join(" | ");});
  $("waybillApply").disabled=true;
  const ok=await syncCloudInventory();
  if(!ok){before.forEach(b=>{const p=products.find(x=>x.id===b.id);if(p)p.quantity=b.quantity;});localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();$("waybillApply").disabled=false;return;}
