@@ -373,6 +373,21 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_f1Zyc666UANVU4ekOb86sQ_PuqPKeUg";
 cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 $("cloudLoginBtn").onclick=()=>$("cloudAuthDialog").showModal();
 $("cloudAuthClose").onclick=$("cloudAuthCancel").onclick=()=>$("cloudAuthDialog").close();
+$("cloudCreateBtn").onclick=async()=>{
+ const email=$("cloudEmail").value.trim().toLowerCase(),password=$("cloudPassword").value;
+ if(email!==ALLOWED_EMAIL){alert("Tanging "+ALLOWED_EMAIL+" lang ang maaaring gumawa ng account.");return;}
+ if(!password||password.length<6){alert("Gumamit ng password na hindi bababa sa 6 characters.");return;}
+ cloudStatus("Creating account…");
+ const {data,error}=await cloudClient.auth.signUp({email,password});
+ if(error){cloudStatus("Not connected");alert("Hindi nagawa ang account: "+error.message);return;}
+ if(data.session?.user){
+  $("cloudAuthDialog").close();
+  await loadCloudInventory(data.session.user);
+ }else{
+  cloudStatus("Check email confirmation");
+  alert("Naisumite ang account registration. Tingnan ang inbox ng "+email+" at i-confirm ang email bago mag-sign in. Kung mayroon nang account, gamitin ang Sign In.");
+ }
+};
 $("cloudSignInBtn").onclick=async()=>{
  const email=$("cloudEmail").value.trim().toLowerCase(),password=$("cloudPassword").value;
  if(email!==ALLOWED_EMAIL){alert("Tanging "+ALLOWED_EMAIL+" lang ang maaaring mag-sign in.");return;}
