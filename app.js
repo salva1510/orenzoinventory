@@ -218,51 +218,57 @@ const excludedWaybillCategory=c=>["store supplies","frozen store"].includes(Stri
 $("waybillImportBtn").onclick=()=>{$("waybillFile").value="";$("waybillRows").innerHTML="";$("waybillSummary").textContent="Pumili ng CSV file para simulan."; $("waybillApply").disabled=true;waybillRows=[];waybillFingerprint="";$("waybillDialog").showModal();};
 $("waybillClose").onclick=$("waybillCancel").onclick=()=>$("waybillDialog").close();
 $("waybillFile").onchange=async e=>{
- const file=e.target.files?.[0];if(!file)return;
+ const files=[...(e.target.files||[])];if(!files.length)return;
  if(!currentCloudUser){alert("Mag-login muna at tiyaking Cloud synced bago mag-import.");e.target.value="";return;}
- const ext=(file.name.split(".").pop()||"").toLowerCase();
- if(!["csv","xlsx"].includes(ext)){alert("CSV at Excel .xlsx files lang ang supported.");e.target.value="";return;}
- const fileBytes=await file.arrayBuffer();
- const digest=await crypto.subtle.digest("SHA-256",fileBytes);
- waybillFingerprint=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
  const prior=JSON.parse(localStorage.getItem(WAYBILL_IMPORTS_KEY)||"[]");
- if(prior.includes(waybillFingerprint)){alert("Na-process na ang eksaktong file na ito sa browser na ito. Hindi ito puwedeng ma-import ulit.");$("waybillSummary").textContent="Duplicate import blocked.";return;}
- let raw=[];
- if(ext==="csv"){
-  raw=parseCSV(new TextDecoder().decode(fileBytes));
- }else{
-  if(!window.ExcelJS){alert("Hindi ma-load ang Excel reader. I-refresh ang page at subukan ulit.");return;}
-  const workbook=new ExcelJS.Workbook();
-  await workbook.xlsx.load(fileBytes);
-  let found=false;
-  for(const ws of workbook.worksheets){
-   for(let rn=1;rn<=Math.min(ws.rowCount,30);rn++){
-    const vals=ws.getRow(rn).values.slice(1).map(v=>String(v??"").trim());
-    const heads=vals.map(v=>v.toLowerCase());
-    const itemCol=heads.indexOf("item"),qtyCol=heads.indexOf("qty");
-    if(itemCol<0||qtyCol<0)continue;
-    raw.push(vals);
-    for(let r=rn+1;r<=ws.rowCount;r++){
-     const row=ws.getRow(r).values.slice(1).map(v=>v==null?"":(typeof v==="object"&&"text" in v?v.text:String(v)));
-     if(row.some(v=>String(v??"").trim()))raw.push(row);
+ const grouped=new Map(),fileHashes=[];
+ for(const file of files){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(!["csv","xlsx"].includes(ext)){alert("CSV at Excel .xlsx files lang ang supported.");e.target.value="";return;}
+  const bytes=await file.arrayBuffer();
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  fileHashes.push({name:file.name,hash});
+  if(prior.includes(hash)){alert("May file sa napili mo na na-process na dati sa browser na ito: "+file.name+". Hindi ito isasama para maiwasan ang duplicate Stock Out.");e.target.value="";return;}
+  let raw=[];
+  if(ext==="csv"){
+   raw=parseCSV(new TextDecoder().decode(bytes));
+  }else{
+   if(!window.ExcelJS){alert("Hindi ma-load ang Excel reader. I-refresh ang page at subukan ulit.");return;}
+   const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(bytes);
+   let found=false;
+   for(const ws of workbook.worksheets){
+    for(let rn=1;rn<=Math.min(ws.rowCount,30);rn++){
+     const vals=ws.getRow(rn).values.slice(1).map(v=>String(v??"").trim());
+     const heads=vals.map(v=>v.toLowerCase());
+     const itemCol=heads.indexOf("item"),qtyCol=heads.indexOf("qty");
+     if(itemCol<0||qtyCol<0)continue;
+     raw.push(vals);
+     for(let r=rn+1;r<=ws.rowCount;r++){
+      const row=ws.getRow(r).values.slice(1).map(v=>v==null?"":(typeof v==="object"&&"text" in v?v.text:String(v)));
+      if(row.some(v=>String(v??"").trim()))raw.push(row);
+     }
+     found=true;break;
     }
-    found=true;break;
+    if(found)break;
    }
-   if(found)break;
+   if(!found){alert("Hindi makita ang header na Item at Qty sa Excel file: "+file.name);return;}
   }
-  if(!found){alert("Hindi makita ang header na Item at Qty sa Excel file. Siguraduhing may Item at Qty columns ang sheet.");return;}
+  if(raw.length<2){alert("Walang item rows sa file: "+file.name);return;}
+  const headers=raw[0].map(x=>String(x??"").trim().toLowerCase());
+  const itemCol=headers.indexOf("item"),qtyCol=headers.indexOf("qty");
+  if(itemCol<0||qtyCol<0){alert("Kailangan ang Item at Qty columns sa file: "+file.name);return;}
+  raw.slice(1).filter(r=>r.some(x=>String(x||"").trim())).forEach(r=>{
+   const name=String(r[itemCol]||"").trim(),qty=Number(String(r[qtyCol]||"").replace(/,/g,""));
+   if(!name||!Number.isFinite(qty)||qty<=0)return;
+   const key=normalizeWaybillName(name);if(!key)return;
+   const old=grouped.get(key)||{name,qty:0};old.qty+=qty;grouped.set(key,old);
+  });
  }
- if(raw.length<2){alert("Walang item rows sa file.");return;}
- const headers=raw[0].map(x=>String(x??"").trim().toLowerCase());
- const itemCol=headers.indexOf("item"),qtyCol=headers.indexOf("qty");
- if(itemCol<0||qtyCol<0){alert("Kailangan ang Item at Qty columns sa CSV/Excel file.");return;}
- const grouped=new Map();
- raw.slice(1).filter(r=>r.some(x=>String(x||"").trim())).forEach(r=>{
-  const name=String(r[itemCol]||"").trim(),qty=Number(String(r[qtyCol]||"").replace(/,/g,""));
-  if(!name||!Number.isFinite(qty)||qty<=0)return;
-  const key=normalizeWaybillName(name);if(!key)return;
-  const old=grouped.get(key)||{name,qty:0};old.qty+=qty;grouped.set(key,old);
- });
+ fileHashes.sort((a,b)=>a.hash.localeCompare(b.hash));
+ waybillFingerprint=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(fileHashes.map(x=>x.hash).join("|"))))].map(x=>x.toString(16).padStart(2,"0")).join("");
+ if(prior.includes(waybillFingerprint)){alert("Ang pinagsamang set ng files na ito ay na-process na dati. Duplicate import blocked.");$("waybillSummary").textContent="Duplicate import blocked.";return;}
+ if(!grouped.size){alert("Walang valid na Item at Qty rows sa mga napiling file.");return;}
  waybillRows=[...grouped.values()].map(row=>{
   const eligible=WAYBILL_SKIP_NAMES.has(normalizeWaybillName(row.name))?[]:products.filter(p=>waybillMatchKey(p.name)===waybillMatchKey(row.name)&&!excludedWaybillCategory(p.category));
   const allNamed=products.filter(p=>normalizeWaybillName(p.name)===normalizeWaybillName(row.name));
@@ -274,9 +280,9 @@ $("waybillFile").onchange=async e=>{
   return {...row,productId:product?.id||"",category:product?.category||"",unit:product?.unit||"",onHand:product?Number(product.quantity):null,status,selected:!!product&&(Number(product.quantity)>=row.qty||approvedZeroStock)};
  });
  const ready=waybillRows.filter(r=>r.selected).length,qty=waybillRows.filter(r=>r.selected).reduce((n,r)=>n+r.qty,0);
- $("waybillSummary").textContent=`${waybillRows.length} unique CSV items · ${ready} safe exact matches · ${qty.toLocaleString()} units ready · ${waybillRows.filter(r=>!r.selected).length} need review`;
+ $("waybillSummary").textContent=`${files.length} file(s) loaded · ${waybillRows.length} unique items combined · ${ready} safe exact matches · ${qty.toLocaleString()} units ready · ${waybillRows.filter(r=>!r.selected).length} need review`;
+ $("waybillNote").textContent="Files: "+files.map(f=>f.name).join(", ")+". Quantities from all selected files are combined before matching. Exact unique matches and approved aliases only; Store Supplies and Frozen Store are protected.";
  $("waybillRows").innerHTML=waybillRows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.qty.toLocaleString()}</td><td>${r.productId?esc(products.find(p=>p.id===r.productId)?.name):"—"}</td><td>${esc(r.category||"—")}</td><td>${r.onHand===null?"—":r.onHand.toLocaleString()+" "+esc(r.unit)}</td><td>${esc(r.status)}</td></tr>`).join("");
- $("waybillNote").textContent="Exact unique matches and approved aliases will be deducted. Regular Cheestub and Arla Mozza 2.3kg may be set to 0 for the approved shortages. Other insufficient-stock items will be skipped. Store Supplies and Frozen Store are protected.";
  $("waybillApply").disabled=ready===0;
 };
 $("waybillApply").onclick=async()=>{
