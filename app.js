@@ -220,15 +220,42 @@ $("waybillClose").onclick=$("waybillCancel").onclick=()=>$("waybillDialog").clos
 $("waybillFile").onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(!currentCloudUser){alert("Mag-login muna at tiyaking Cloud synced bago mag-import.");e.target.value="";return;}
- const textData=await file.text();
- const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(textData));
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(!["csv","xlsx"].includes(ext)){alert("CSV at Excel .xlsx files lang ang supported.");e.target.value="";return;}
+ const fileBytes=await file.arrayBuffer();
+ const digest=await crypto.subtle.digest("SHA-256",fileBytes);
  waybillFingerprint=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
  const prior=JSON.parse(localStorage.getItem(WAYBILL_IMPORTS_KEY)||"[]");
- if(prior.includes(waybillFingerprint)){alert("Na-process na ang eksaktong CSV file na ito sa browser na ito. Hindi ito puwedeng ma-import ulit.");$("waybillSummary").textContent="Duplicate import blocked.";return;}
- const raw=parseCSV(textData);if(raw.length<2){alert("Walang item rows sa CSV.");return;}
- const headers=raw[0].map(x=>x.trim().toLowerCase());
+ if(prior.includes(waybillFingerprint)){alert("Na-process na ang eksaktong file na ito sa browser na ito. Hindi ito puwedeng ma-import ulit.");$("waybillSummary").textContent="Duplicate import blocked.";return;}
+ let raw=[];
+ if(ext==="csv"){
+  raw=parseCSV(new TextDecoder().decode(fileBytes));
+ }else{
+  if(!window.ExcelJS){alert("Hindi ma-load ang Excel reader. I-refresh ang page at subukan ulit.");return;}
+  const workbook=new ExcelJS.Workbook();
+  await workbook.xlsx.load(fileBytes);
+  let found=false;
+  for(const ws of workbook.worksheets){
+   for(let rn=1;rn<=Math.min(ws.rowCount,30);rn++){
+    const vals=ws.getRow(rn).values.slice(1).map(v=>String(v??"").trim());
+    const heads=vals.map(v=>v.toLowerCase());
+    const itemCol=heads.indexOf("item"),qtyCol=heads.indexOf("qty");
+    if(itemCol<0||qtyCol<0)continue;
+    raw.push(vals);
+    for(let r=rn+1;r<=ws.rowCount;r++){
+     const row=ws.getRow(r).values.slice(1).map(v=>v==null?"":(typeof v==="object"&&"text" in v?v.text:String(v)));
+     if(row.some(v=>String(v??"").trim()))raw.push(row);
+    }
+    found=true;break;
+   }
+   if(found)break;
+  }
+  if(!found){alert("Hindi makita ang header na Item at Qty sa Excel file. Siguraduhing may Item at Qty columns ang sheet.");return;}
+ }
+ if(raw.length<2){alert("Walang item rows sa file.");return;}
+ const headers=raw[0].map(x=>String(x??"").trim().toLowerCase());
  const itemCol=headers.indexOf("item"),qtyCol=headers.indexOf("qty");
- if(itemCol<0||qtyCol<0){alert("Kailangan ang Item at Qty columns sa CSV.");return;}
+ if(itemCol<0||qtyCol<0){alert("Kailangan ang Item at Qty columns sa CSV/Excel file.");return;}
  const grouped=new Map();
  raw.slice(1).filter(r=>r.some(x=>String(x||"").trim())).forEach(r=>{
   const name=String(r[itemCol]||"").trim(),qty=Number(String(r[qtyCol]||"").replace(/,/g,""));
