@@ -264,6 +264,7 @@ const WAYBILL_ALIASES={
  "speculosbiscuit":"speculos"
 };
 const WAYBILL_TARGET_FILTERS={
+ "sweetpea":p=>String(p.category||"").trim().toLowerCase()==="personal care"&&String(p.unit||"").trim().toLowerCase()==="pc",
  "easymeltsliced":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
  "hansungpork":p=>String(p.category||"").trim().toLowerCase()==="canned goods"&&Number(p.quantity)===Math.max(...products.filter(x=>normalizeWaybillName(x.name)==="hansungpork"&&String(x.category||"").trim().toLowerCase()==="canned goods").map(x=>Number(x.quantity)||0)),
  "suavesoap":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
