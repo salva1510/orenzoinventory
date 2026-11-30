@@ -35,13 +35,13 @@ async function loadCloudInventory(user){
 }
 async function syncCloudInventory(){
  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
- if(!cloudClient||!currentCloudUser||cloudSyncBusy)return;
+ if(!cloudClient||!currentCloudUser||cloudSyncBusy)return false;
  cloudSyncBusy=true;cloudStatus("Saving cloud…");
  const rows=products.map(cloudRow);
  const {error}=rows.length?await cloudClient.from("products").upsert(rows,{onConflict:"user_id,id"}):{error:null};
  cloudSyncBusy=false;
- if(error){cloudStatus("Sync error");console.error(error);alert("Na-save locally pero pumalya ang cloud sync: "+error.message);}
- else cloudStatus("Cloud synced · "+products.length+" products",true);
+ if(error){cloudStatus("Sync error");console.error(error);alert("Na-save locally pero pumalya ang cloud sync: "+error.message);return false;}
+ cloudStatus("Cloud synced · "+products.length+" products",true);return true;
 }
 const save=()=>syncCloudInventory();
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
