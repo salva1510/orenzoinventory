@@ -218,6 +218,7 @@ const WAYBILL_ALIASES={
  "bega":"begaslicedcheese1kg",
  "tobleronetriangle":"tringletobleron",
  "topchiz":"topchees",
+ "finetti":"finettihazelnut200g",
  "cocoapowder":"cocoatub",
  "creamcheesespread":"creamcheesespread500g",
  "burgersauce":"burgersauce35kg",
