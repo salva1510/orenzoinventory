@@ -217,22 +217,12 @@ const WAYBILL_ALIASES={
  "biscoffspreadcrunchy":"biscoffcrunchy",
  "biscoffspreadsmooth":"biscoffsmooth",
  "swakcheese500g":"swak500g",
- "jerseyprinted":"jerseyprint",
- "tobleronejar":"tobleroneinjar",
- "magicbobasquishy":"magicboobasquizy",
- "merryladywhipyellow":"merryladywhiptoppings"
-};
+ "merryladywhipyellow":"merryladywhiptoppings",
  "250gsuperstretchymozzarella":"superstretchymozza250g",
  "americangardenmayo":"americanmayo",
- "biscoffspreadcrunchy":"biscoffcrunchy",
- "biscoffspreadsmooth":"biscoffsmooth",
- "cadburrycelebrations":"cadburycelebration",
- "hersheycookiesncreme":"hersheycookiesandcream",
- "jimmcoffee":"jimscoffee",
- "kewpieroasted1l":"kewpieroasted1ltr",
- "palettablueberry":"paletablueberry",
  "quickmelttub":"quickmeltcheesetub",
- "speculoos":"speculos",
+ "jimmcoffee":"jimscoffee"
+};
 const WAYBILL_SKIP_NAMES=new Set(["coonly"]);
 const WAYBILL_ZERO_STOCK_NAMES=new Set(["regularcheestub","arlamozza23kg"]);
 const waybillMatchKey=s=>{const key=normalizeWaybillName(s);return WAYBILL_ALIASES[key]||key;};
