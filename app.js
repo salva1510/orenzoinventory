@@ -217,6 +217,7 @@ const WAYBILL_ALIASES={
  "mybabypowder350g":"babypowderblue",
  "bega":"begaslicedcheese1kg",
  "tobleronetriangle":"tringletobleron",
+ "topchiz":"topchees",
  "cocoapowder":"cocoatub",
  "creamcheesespread":"creamcheesespread500g",
  "burgersauce":"burgersauce35kg",
