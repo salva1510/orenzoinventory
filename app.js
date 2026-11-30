@@ -220,6 +220,7 @@ const WAYBILL_ALIASES={
  "merryladywhipyellow":"merryladywhiptoppings",
  "palettastrawberry":"paletastrawberry",
  "crumbsspeculoos":"speculoscrumbs",
+ "cadburyinnerbox":"cadburydairymilk11g",
  "bananamilkpercase":"bananamilk",
  "easyprocheesesauce":"easypro",
  "250gmozzarepacked":"superstretchymozza250g",
