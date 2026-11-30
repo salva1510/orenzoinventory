@@ -213,7 +213,7 @@ const WAYBILL_ALIASES={
  "hersheycookiesncreme":"hersheycookiesandcream",
  "arlaspread140g":"arlaspread140grms",
  "arlasprsmall":"arlaspread140grms",
- "arlasprsmall":"arlaspread140grms",
+ "arlasprpread":"arlaspread140grms",
  "creamcheesespread":"creamcheesespread500g",
  "burgersauce":"burgersauce35kg",
  "biscoffspreadcrunchy":"biscoffcrunchy",
