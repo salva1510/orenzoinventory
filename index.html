@@ -105,14 +105,23 @@
     </form>
   </dialog>
 
-  <dialog id="waybillDialog" class="wide-dialog">
-    <div class="dialog-head"><div><p class="eyebrow">BULK STOCK OUT</p><h2>Waybill CSV Import</h2></div><button type="button" class="close-btn" id="waybillClose">×</button></div>
-    <p class="muted">Pumili ng daily-per-item CSV. Automatic na iiwasan ang Store Supplies at Frozen Store. Exact, unique matches lang ang puwedeng ibawas.</p>
-    <label>Waybill file (CSV or Excel .xlsx)<input id="waybillFile" type="file" multiple accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
-    <div id="waybillSummary" class="muted" style="margin:12px 0">Wala pang napipiling file.</div>
-    <div class="table-wrap" style="max-height:48vh;overflow:auto"><table><thead><tr><th>CSV item</th><th>Qty</th><th>Matched product</th><th>Category</th><th>On hand</th><th>Result</th></tr></thead><tbody id="waybillRows"></tbody></table></div>
-    <p class="muted" id="waybillNote">Hindi gagalawin ang inventory hangga't hindi pinipindot ang Apply Stock Out.</p>
-    <div class="dialog-actions"><button type="button" class="btn btn-outline" id="waybillCancel">Cancel</button><button type="button" class="btn btn-gold" id="waybillApply" disabled>Apply Stock Out</button></div>
+  <dialog id="waybillDialog" class="wide-dialog waybill-dialog">
+    <div class="waybill-header">
+      <div class="waybill-brand-icon">↗</div>
+      <div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · BULK STOCK OUT</p><h2>Waybill Import</h2><p>Review your waybill items before updating inventory.</p></div>
+      <button type="button" class="close-btn" id="waybillClose" aria-label="Close">×</button>
+    </div>
+    <div class="waybill-content">
+      <div class="waybill-intro"><strong>Import daily-per-item report</strong><span>CSV or Excel (.xlsx). Store Supplies and Frozen Store are automatically protected. Only exact and approved matches can be deducted.</span></div>
+      <label class="waybill-file-label"><span class="waybill-file-title">SELECT WAYBILL FILES</span><input id="waybillFile" type="file" multiple accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><small>You can select more than one file. Quantities will be combined before matching.</small></label>
+      <div id="waybillSummary" class="waybill-summary">Wala pang napipiling file.</div>
+      <div class="waybill-table-card">
+        <div class="waybill-table-heading"><strong>Item matching review</strong><span>Check matched product, stock and result before applying</span></div>
+        <div class="table-wrap waybill-table-wrap"><table><thead><tr><th>CSV item</th><th>Qty</th><th>Matched product</th><th>Category</th><th>On hand</th><th>Result</th></tr></thead><tbody id="waybillRows"></tbody></table></div>
+      </div>
+      <div class="waybill-note" id="waybillNote"><span>ⓘ</span><p>Hindi gagalawin ang inventory hangga't hindi pinipindot ang Apply Stock Out.</p></div>
+    </div>
+    <div class="waybill-footer"><span>Review carefully before applying stock deductions.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="waybillCancel">Cancel</button><button type="button" class="btn btn-gold" id="waybillApply" disabled>Apply Stock Out</button></div></div>
   </dialog>
   <dialog id="cloudAuthDialog"><form method="dialog"><div class="dialog-head"><div><p class="eyebrow">CLOUD ACCOUNT</p><h2>Sign in to Orenzo Inventory</h2></div><button type="button" class="close-btn" id="cloudAuthClose">×</button></div><p class="muted">Gamitin ang parehong account sa laptop at cellphone para makita ang iisang inventory.</p><label>Email<input id="cloudEmail" type="email" autocomplete="email" required placeholder="orenzoinventory@gmail.com" value="orenzoinventory@gmail.com" readonly></label><label>Password<input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><div class="dialog-actions"><button type="button" class="btn btn-outline" id="cloudAuthCancel">Cancel</button><button type="button" class="btn btn-outline" id="cloudCreateBtn">Create Account</button><button type="button" class="btn btn-gold" id="cloudSignInBtn">Sign In</button></div></form></dialog>
   <nav class="bottom-nav" aria-label="Main navigation">
