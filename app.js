@@ -253,6 +253,7 @@ const WAYBILL_ALIASES={
  "drageesgold":"dragesbottlegold",
  "goyaspread":"goyahazelnut",
  "goyahazelnut":"goyahazelnut",
+ "lavender":"lavenderabsorber",
  "jimmcoffee":"jimscoffee",
  "myrahydrating":"myralotion",
  "motsapple":"mottsapple",
