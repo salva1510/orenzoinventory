@@ -112,6 +112,18 @@ $("addProductBtn").onclick=()=>openProduct();$("emptyAddBtn").onclick=()=>openPr
 document.addEventListener("keydown",e=>{
  const key=e.key.toLowerCase();
  const typing=e.target.matches("input,textarea,select,[contenteditable='true']");
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="i"){
+  if(typing)return;
+  e.preventDefault();
+  if(products.length)openQuickMovement("in");else alert("Wala pang product records.");
+  return;
+ }
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="o"){
+  if(typing)return;
+  e.preventDefault();
+  if(products.length)openQuickMovement("out");else alert("Wala pang product records.");
+  return;
+ }
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="a"&&!$("productDialog").open){
   if(typing)return;
   e.preventDefault();openProduct();return;
