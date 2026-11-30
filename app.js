@@ -244,7 +244,8 @@ const WAYBILL_ALIASES={
  "goyaspread":"goyahazelnut",
  "jimmcoffee":"jimscoffee",
  "myrahydrating":"myralotion",
- "motsapple":"mottsapple"
+ "motsapple":"mottsapple",
+ "speculosbiscuit":"speculos"
 };
 const WAYBILL_TARGET_FILTERS={
  "easymeltsliced":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
