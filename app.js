@@ -198,6 +198,13 @@ $("csvFile").onchange=async e=>{
 const WAYBILL_IMPORTS_KEY="orenzo_waybill_imports_v1";
 let waybillRows=[],waybillFingerprint="";
 const normalizeWaybillName=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const WAYBILL_ALIASES={
+ "regularcheesetub":"regularcheestub",
+ "jerseyprinted":"jerseyprint",
+ "premiumsliced":"premiumslice1kg",
+ "swakcheese500g":"swak500g"
+};
+const waybillMatchKey=s=>{const key=normalizeWaybillName(s);return WAYBILL_ALIASES[key]||key;};
 const excludedWaybillCategory=c=>["store supplies","frozen store"].includes(String(c||"").trim().toLowerCase());
 $("waybillImportBtn").onclick=()=>{$("waybillFile").value="";$("waybillRows").innerHTML="";$("waybillSummary").textContent="Pumili ng CSV file para simulan."; $("waybillApply").disabled=true;waybillRows=[];waybillFingerprint="";$("waybillDialog").showModal();};
 $("waybillClose").onclick=$("waybillCancel").onclick=()=>$("waybillDialog").close();
@@ -221,18 +228,18 @@ $("waybillFile").onchange=async e=>{
   const old=grouped.get(key)||{name,qty:0};old.qty+=qty;grouped.set(key,old);
  });
  waybillRows=[...grouped.values()].map(row=>{
-  const eligible=products.filter(p=>normalizeWaybillName(p.name)===normalizeWaybillName(row.name)&&!excludedWaybillCategory(p.category));
+  const eligible=products.filter(p=>waybillMatchKey(p.name)===waybillMatchKey(row.name)&&!excludedWaybillCategory(p.category));
   const allNamed=products.filter(p=>normalizeWaybillName(p.name)===normalizeWaybillName(row.name));
   let status="No exact match",product=null;
-  if(eligible.length===1){product=eligible[0];status=Number(product.quantity)>=row.qty?"Ready":"Insufficient stock";}
+  if(eligible.length===1){product=eligible[0];status=Number(product.quantity)>=row.qty?"Ready":`Shortage — will set to 0 (short ${row.qty-Number(product.quantity)})`;}
   else if(eligible.length>1)status="Multiple eligible records";
   else if(allNamed.some(p=>excludedWaybillCategory(p.category)))status="Excluded category only";
-  return {...row,productId:product?.id||"",category:product?.category||"",unit:product?.unit||"",onHand:product?Number(product.quantity):null,status,selected:!!product&&Number(product.quantity)>=row.qty};
+  return {...row,productId:product?.id||"",category:product?.category||"",unit:product?.unit||"",onHand:product?Number(product.quantity):null,status,selected:!!product};
  });
  const ready=waybillRows.filter(r=>r.selected).length,qty=waybillRows.filter(r=>r.selected).reduce((n,r)=>n+r.qty,0);
  $("waybillSummary").textContent=`${waybillRows.length} unique CSV items · ${ready} safe exact matches · ${qty.toLocaleString()} units ready · ${waybillRows.filter(r=>!r.selected).length} need review`;
  $("waybillRows").innerHTML=waybillRows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.qty.toLocaleString()}</td><td>${r.productId?esc(products.find(p=>p.id===r.productId)?.name):"—"}</td><td>${esc(r.category||"—")}</td><td>${r.onHand===null?"—":r.onHand.toLocaleString()+" "+esc(r.unit)}</td><td>${esc(r.status)}</td></tr>`).join("");
- $("waybillNote").textContent="Only Ready rows will be deducted. Store Supplies and Frozen Store are protected. Unmatched, duplicate-name, or insufficient-stock rows will be skipped.";
+ $("waybillNote").textContent="Exact unique matches and approved aliases will be deducted. If requested quantity exceeds on-hand, the product will be set to 0. Store Supplies and Frozen Store are protected. Unmatched and ambiguous rows will be skipped.";
  $("waybillApply").disabled=ready===0;
 };
 $("waybillApply").onclick=async()=>{
@@ -241,11 +248,11 @@ $("waybillApply").onclick=async()=>{
  if(prior.includes(waybillFingerprint)){alert("Duplicate import blocked.");return;}
  const selected=waybillRows.filter(r=>r.selected);
  if(!selected.length)return;
- for(const r of selected){const p=products.find(x=>x.id===r.productId);if(!p||excludedWaybillCategory(p.category)||Number(p.quantity)<r.qty){alert("Nagbago ang stock o matching. I-refresh ang preview bago mag-apply.");return;}}
+ for(const r of selected){const p=products.find(x=>x.id===r.productId);if(!p||excludedWaybillCategory(p.category)){alert("Nagbago ang stock o matching. I-refresh ang preview bago mag-apply.");return;}}
  const summary=selected.reduce((n,r)=>n+r.qty,0);
  if(!confirm(`I-Stock Out ang ${summary.toLocaleString()} units mula sa ${selected.length} matched products? Hindi gagalawin ang Store Supplies at Frozen Store.`))return;
  const before=selected.map(r=>({id:r.productId,quantity:Number(products.find(p=>p.id===r.productId).quantity)}));
- selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);p.quantity=Number(p.quantity)-r.qty;p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${r.qty}`].filter(Boolean).join(" | ");});
+ selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);const available=Number(p.quantity);const shortage=Math.max(0,r.qty-available);p.quantity=Math.max(0,available-r.qty);p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${r.qty}${shortage?` · shortage ${shortage}; set stock to 0`:""}`].filter(Boolean).join(" | ");});
  $("waybillApply").disabled=true;
  const ok=await syncCloudInventory();
  if(!ok){before.forEach(b=>{const p=products.find(x=>x.id===b.id);if(p)p.quantity=b.quantity;});localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();$("waybillApply").disabled=false;return;}
