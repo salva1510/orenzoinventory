@@ -99,6 +99,7 @@ function openProduct(p=null){
  $("name").value=p?.name||"";$("category").value=preferred;$("barcode").value=p?.barcode||"";
  $("quantity").value=p?.quantity??0;$("reorder").value=p?.reorder??0;$("unit").value=p?.unit||"pcs";
  $("expiry").value=p?.expiry||"";$("notes").value=p?.notes||"";$("productDialog").showModal();
+ $("name").focus();
 }
 function openMovement(id,type){
  const p=products.find(x=>x.id===id);if(!p)return;
