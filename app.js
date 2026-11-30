@@ -249,6 +249,7 @@ const WAYBILL_ALIASES={
  "pizzamozzarellashredded1kg":"shredded1kg",
  "250gsuperstretchymozzarella":"superstretchymozza250g",
  "americangardenmayo":"americanmayo",
+ "american":"americanmayo",
  "quickmelttub":"quickmeltcheesetub",
  "milkjersey":"jerseyfullcreammilk",
  "drageesgold":"dragesbottlegold",
