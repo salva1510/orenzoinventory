@@ -255,6 +255,7 @@ const WAYBILL_ALIASES={
  "goyahazelnut":"goyahazelnut",
  "lavender":"lavenderabsorber",
  "apc":"angelallpurpose",
+ "teriyaki":"chickenteriyaki",
  "jimmcoffee":"jimscoffee",
  "myrahydrating":"myralotion",
  "motsapple":"mottsapple",
