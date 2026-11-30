@@ -243,7 +243,8 @@ const WAYBILL_ALIASES={
  "drageesgold":"dragesbottlegold",
  "goyaspread":"goyahazelnut",
  "jimmcoffee":"jimscoffee",
- "myrahydrating":"myralotion"
+ "myrahydrating":"myralotion",
+ "motsapple":"mottsapple"
 };
 const WAYBILL_TARGET_FILTERS={
  "easymeltsliced":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
