@@ -181,6 +181,31 @@ $("exportBtn").onclick=async()=>{
  });
  try{const buffer=await workbook.xlsx.writeBuffer();const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orenzo-inventory-stock.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(err){console.error(err);alert("Hindi nagawa ang Excel export: "+err.message);}
 };
+$("exportLowStockBtn").onclick=async()=>{
+ const lowStock=products.filter(p=>Number(p.quantity)===0||(Number(p.reorder)>0&&Number(p.quantity)<=Number(p.reorder))).slice().sort((a,b)=>String(a.category||"").localeCompare(String(b.category||""))||String(a.name||"").localeCompare(String(b.name||"")));
+ if(!lowStock.length){alert("Walang low-stock products sa inventory ngayon.");return;}
+ if(!window.ExcelJS){alert("Hindi pa available ang Excel exporter. I-refresh ang page at subukan ulit.");return;}
+ const workbook=new ExcelJS.Workbook();workbook.creator="Orenzo Inventory Pro";workbook.created=new Date();
+ const ws=workbook.addWorksheet("Low Stock",{views:[{state:"frozen",ySplit:4}]});
+ ws.columns=[{key:"no",width:7},{key:"name",width:36},{key:"category",width:22},{key:"stock",width:14},{key:"reorder",width:16},{key:"unit",width:12},{key:"status",width:18}];
+ ws.mergeCells("A1:G1");ws.getCell("A1").value="ORENZO INVENTORY PRO";ws.getCell("A1").font={bold:true,size:16,color:{argb:"FFFFFFFF"}};ws.getCell("A1").fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF9A4D16"}};ws.getCell("A1").alignment={horizontal:"center",vertical:"middle"};ws.getRow(1).height=28;
+ ws.mergeCells("A2:G2");ws.getCell("A2").value="LOW STOCK PRODUCTS REPORT";ws.getCell("A2").font={bold:true,size:13,color:{argb:"FF7C2D12"}};ws.getCell("A2").alignment={horizontal:"center",vertical:"middle"};ws.getRow(2).height=23;
+ ws.mergeCells("A3:G3");ws.getCell("A3").value="Generated: "+new Date().toLocaleString()+"    |    Total low-stock records: "+lowStock.length;ws.getCell("A3").font={italic:true,size:10,color:{argb:"FF666666"}};ws.getCell("A3").alignment={horizontal:"center"};ws.getRow(3).height=20;
+ const header=ws.addRow(["No.","Product Name","Category","Current Stock","Reorder Level","Unit","Status"]);
+ header.height=24;header.eachCell(c=>{c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFB96524"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border={bottom:{style:"thin",color:{argb:"FF8A4B20"}}};});
+ lowStock.forEach((p,i)=>{
+  const qty=Number(p.quantity)||0,reorder=Number(p.reorder)||0;
+  const row=ws.addRow([i+1,p.name||"",p.category||"",qty,reorder||"Not set",p.unit||"",qty===0?"OUT OF STOCK":"LOW STOCK"]);
+  row.height=22;row.eachCell(c=>{c.alignment={vertical:"middle",horizontal:[1,4,5,6,7].includes(c.col)?"center":"left"};c.border={bottom:{style:"hair",color:{argb:"FFE5D5C8"}}};});
+  row.getCell(7).font={bold:true,color:{argb:qty===0?"FFC00000":"FF9A4D16"}};
+  if(i%2===1)row.eachCell(c=>c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF8F2"}});
+ });
+ ws.autoFilter={from:"A4",to:"G"+(4+lowStock.length)};
+ ws.pageSetup={orientation:"landscape",paperSize:ws.PAPER_LETTER,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.25,right:0.25,top:0.5,bottom:0.5,header:0.2,footer:0.2}};
+ ws.pageSetup.printTitlesRow="1:4";ws.pageSetup.horizontalCentered=true;
+ ws.footer=[{text:"Orenzo Inventory Pro · Low Stock Report",alignment:"center"}];
+ try{const buffer=await workbook.xlsx.writeBuffer();const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orenzo-low-stock-products.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(err){console.error(err);alert("Hindi nagawa ang Low Stock Excel: "+err.message);}
+};
 function download(content,name,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 $("importBtn").onclick=()=>$("csvFile").click();
 $("csvFile").onchange=async e=>{
