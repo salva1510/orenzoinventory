@@ -218,10 +218,17 @@ const WAYBILL_ALIASES={
  "biscoffspreadsmooth":"biscoffsmooth",
  "swakcheese500g":"swak500g",
  "merryladywhipyellow":"merryladywhiptoppings",
+ "palettastrawberry":"paletastrawberry",
  "250gsuperstretchymozzarella":"superstretchymozza250g",
  "americangardenmayo":"americanmayo",
  "quickmelttub":"quickmeltcheesetub",
  "jimmcoffee":"jimscoffee"
+};
+const WAYBILL_TARGET_FILTERS={
+ "easymeltsliced":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
+ "hansungpork":p=>String(p.category||"").trim().toLowerCase()==="uncategorized",
+ "suavesoap":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
+ "magnoliaquickmelt":p=>String(p.category||"").trim().toLowerCase()==="cheese"
 };
 const WAYBILL_SKIP_NAMES=new Set(["coonly"]);
 const WAYBILL_ZERO_STOCK_NAMES=new Set(["regularcheestub","arlamozza23kg"]);
@@ -282,7 +289,8 @@ $("waybillFile").onchange=async e=>{
  if(prior.includes(waybillFingerprint)){alert("Ang pinagsamang set ng files na ito ay na-process na dati. Duplicate import blocked.");$("waybillSummary").textContent="Duplicate import blocked.";return;}
  if(!grouped.size){alert("Walang valid na Item at Qty rows sa mga napiling file.");return;}
  waybillRows=[...grouped.values()].map(row=>{
-  const eligible=WAYBILL_SKIP_NAMES.has(normalizeWaybillName(row.name))?[]:products.filter(p=>waybillMatchKey(p.name)===waybillMatchKey(row.name)&&!excludedWaybillCategory(p.category));
+  const targetFilter=WAYBILL_TARGET_FILTERS[normalizeWaybillName(row.name)];
+  const eligible=WAYBILL_SKIP_NAMES.has(normalizeWaybillName(row.name))?[]:products.filter(p=>waybillMatchKey(p.name)===waybillMatchKey(row.name)&&!excludedWaybillCategory(p.category)&&(!targetFilter||targetFilter(p)));
   const allNamed=products.filter(p=>normalizeWaybillName(p.name)===normalizeWaybillName(row.name));
   let status="No exact match",product=null;
   if(eligible.length===1){product=eligible[0];const enough=Number(product.quantity)>=row.qty;const approvedZeroStock=WAYBILL_ZERO_STOCK_NAMES.has(normalizeWaybillName(product.name));status=enough?"Ready":approvedZeroStock?`Shortage — will set to 0 (short ${row.qty-Number(product.quantity)})`:"Insufficient stock — skipped";}
