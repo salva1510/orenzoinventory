@@ -211,6 +211,17 @@ const WAYBILL_ALIASES={
  "magnoliaquickmelt":"magnoliaqm19kg",
  "merryladywhipyellow":"merryladywhiptoppings"
 };
+ "250gsuperstretchymozzarella":"superstretchymozza250g",
+ "americangardenmayo":"americanmayo",
+ "biscoffspreadcrunchy":"biscoffcrunchy",
+ "biscoffspreadsmooth":"biscoffsmooth",
+ "cadburrycelebrations":"cadburycelebration",
+ "hersheycookiesncreme":"hersheycookiesandcream",
+ "jimmcoffee":"jimscoffee",
+ "kewpier oasted1l":"kewpier oasted1ltr",
+ "palettablueberry":"paletablueberry",
+ "quickmelttub":"quickmeltcheesetub",
+ "speculoos":"speculos",
 const WAYBILL_SKIP_NAMES=new Set(["coonly"]);
 const WAYBILL_ZERO_STOCK_NAMES=new Set(["regularcheestub","arlamozza23kg"]);
 const waybillMatchKey=s=>{const key=normalizeWaybillName(s);return WAYBILL_ALIASES[key]||key;};
