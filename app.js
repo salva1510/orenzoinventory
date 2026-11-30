@@ -215,6 +215,7 @@ const WAYBILL_ALIASES={
  "arlaspreadsmall":"arlaspread140grms",
  "babypowder":"babypowderblue",
  "mybabypowder350g":"babypowderblue",
+ "bega":"begaslicedcheese1kg",
  "cocoapowder":"cocoatub",
  "creamcheesespread":"creamcheesespread500g",
  "burgersauce":"burgersauce35kg",
