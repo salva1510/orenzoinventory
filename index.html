@@ -108,7 +108,7 @@
   <dialog id="waybillDialog" class="wide-dialog">
     <div class="dialog-head"><div><p class="eyebrow">BULK STOCK OUT</p><h2>Waybill CSV Import</h2></div><button type="button" class="close-btn" id="waybillClose">×</button></div>
     <p class="muted">Pumili ng daily-per-item CSV. Automatic na iiwasan ang Store Supplies at Frozen Store. Exact, unique matches lang ang puwedeng ibawas.</p>
-    <label>Waybill CSV file<input id="waybillFile" type="file" accept=".csv,text/csv"></label>
+    <label>Waybill file (CSV or Excel .xlsx)<input id="waybillFile" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
     <div id="waybillSummary" class="muted" style="margin:12px 0">Wala pang napipiling file.</div>
     <div class="table-wrap" style="max-height:48vh;overflow:auto"><table><thead><tr><th>CSV item</th><th>Qty</th><th>Matched product</th><th>Category</th><th>On hand</th><th>Result</th></tr></thead><tbody id="waybillRows"></tbody></table></div>
     <p class="muted" id="waybillNote">Hindi gagalawin ang inventory hangga't hindi pinipindot ang Apply Stock Out.</p>
@@ -126,6 +126,6 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="pwa-register.js" defer></script>
-  <script src="app.js?v=excel-export-template-20261127"></script>
+  <script src="app.js?v=waybill-csv-xlsx-20261130"></script>
 </body>
 </html>
