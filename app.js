@@ -248,7 +248,15 @@ const WAYBILL_TARGET_FILTERS={
  "easymeltsliced":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
  "hansungpork":p=>String(p.category||"").trim().toLowerCase()==="canned goods"&&Number(p.quantity)===Math.max(...products.filter(x=>normalizeWaybillName(x.name)==="hansungpork"&&String(x.category||"").trim().toLowerCase()==="canned goods").map(x=>Number(x.quantity)||0)),
  "suavesoap":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
- "magnoliaquickmelt":p=>String(p.category||"").trim().toLowerCase()==="cheese"
+ "magnoliaquickmelt":p=>String(p.category||"").trim().toLowerCase()==="cheese",
+ "magnoliaquickmelt19kg":p=>String(p.category||"").trim().toLowerCase()==="cheese"&&String(p.unit||"").trim().toLowerCase()==="pcs"&&Number(p.quantity)===83,
+ "inasaloil":p=>String(p.unit||"").trim().toLowerCase()==="pc",
+ "hersheysexoticdark":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
+ "premiumcheesetub":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
+ "oatsidecoffeebox":p=>String(p.unit||"").trim().toLowerCase()==="case",
+ "ovaltine":p=>String(p.unit||"").trim().toLowerCase()==="pc",
+ "danishbig":p=>String(p.unit||"").trim().toLowerCase()==="pc",
+ "suavesoap":p=>String(p.unit||"").trim().toLowerCase()==="pcs"
 };
 const WAYBILL_SKIP_NAMES=new Set(["coonly"]);
 const WAYBILL_ZERO_STOCK_NAMES=new Set(["regularcheestub","arlamozza23kg"]);
