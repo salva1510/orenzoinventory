@@ -116,6 +116,9 @@ document.addEventListener("keydown",e=>{
   if(typing)return;
   e.preventDefault();openProduct();return;
  }
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="q"&&$("productDialog").open){
+  e.preventDefault();$("quantity").focus();$("quantity").select();return;
+ }
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="s"&&$("productDialog").open){
   e.preventDefault();
   const form=$("productForm");
