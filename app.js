@@ -221,11 +221,14 @@ const WAYBILL_ALIASES={
  "palettastrawberry":"paletastrawberry",
  "bananamilkpercase":"bananamilk",
  "easyprocheesesauce":"easypro",
- "mozzarepacked250g":"superstretchymozza250g",
+ "250gmozzarepacked":"superstretchymozza250g",
  "pizzamozzarellashredded1kg":"shredded1kg",
  "250gsuperstretchymozzarella":"superstretchymozza250g",
  "americangardenmayo":"americanmayo",
  "quickmelttub":"quickmeltcheesetub",
+ "milkjersey":"jerseyfullcreammilk",
+ "drageesgold":"dragesbottlegold",
+ "goyaspread":"goyahazelnut",
  "jimmcoffee":"jimscoffee"
 };
 const WAYBILL_TARGET_FILTERS={
