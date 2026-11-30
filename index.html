@@ -19,6 +19,7 @@
     <div class="brand"><div class="brand-mark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg><span>O</span></div><div><strong>ORENZO</strong><small>INVENTORY PRO</small></div></div>
     <div class="top-actions">
       <span id="cloudStatus" class="cloud-status">Local mode</span><button class="btn btn-ghost" id="cloudLoginBtn" type="button">Login / Sync</button><button class="btn btn-ghost" id="cloudSignOutBtn" type="button" hidden>Sign out</button><button class="btn btn-ghost" id="installAppBtn" type="button" hidden>Install App</button>
+      <button class="btn btn-ghost" id="waybillImportBtn" type="button">Waybill Stock Out</button>
       <button class="btn btn-ghost" id="importBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v4h16v-4"/></svg>Import CSV</button>
       <button class="btn btn-gold" id="addProductBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add Product</button>
       <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
@@ -102,6 +103,16 @@
       <p class="muted" id="quickMovementCurrent">Choose a product to continue.</p>
       <div class="dialog-actions"><button type="button" class="btn btn-outline" id="quickMovementCancel">Cancel</button><button type="submit" class="btn btn-gold">Continue</button></div>
     </form>
+  </dialog>
+
+  <dialog id="waybillDialog" class="wide-dialog">
+    <div class="dialog-head"><div><p class="eyebrow">BULK STOCK OUT</p><h2>Waybill CSV Import</h2></div><button type="button" class="close-btn" id="waybillClose">×</button></div>
+    <p class="muted">Pumili ng daily-per-item CSV. Automatic na iiwasan ang Store Supplies at Frozen Store. Exact, unique matches lang ang puwedeng ibawas.</p>
+    <label>Waybill CSV file<input id="waybillFile" type="file" accept=".csv,text/csv"></label>
+    <div id="waybillSummary" class="muted" style="margin:12px 0">Wala pang napipiling file.</div>
+    <div class="table-wrap" style="max-height:48vh;overflow:auto"><table><thead><tr><th>CSV item</th><th>Qty</th><th>Matched product</th><th>Category</th><th>On hand</th><th>Result</th></tr></thead><tbody id="waybillRows"></tbody></table></div>
+    <p class="muted" id="waybillNote">Hindi gagalawin ang inventory hangga't hindi pinipindot ang Apply Stock Out.</p>
+    <div class="dialog-actions"><button type="button" class="btn btn-outline" id="waybillCancel">Cancel</button><button type="button" class="btn btn-gold" id="waybillApply" disabled>Apply Stock Out</button></div>
   </dialog>
   <dialog id="cloudAuthDialog"><form method="dialog"><div class="dialog-head"><div><p class="eyebrow">CLOUD ACCOUNT</p><h2>Sign in to Orenzo Inventory</h2></div><button type="button" class="close-btn" id="cloudAuthClose">×</button></div><p class="muted">Gamitin ang parehong account sa laptop at cellphone para makita ang iisang inventory.</p><label>Email<input id="cloudEmail" type="email" autocomplete="email" required placeholder="orenzoinventory@gmail.com" value="orenzoinventory@gmail.com" readonly></label><label>Password<input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><div class="dialog-actions"><button type="button" class="btn btn-outline" id="cloudAuthCancel">Cancel</button><button type="button" class="btn btn-outline" id="cloudCreateBtn">Create Account</button><button type="button" class="btn btn-gold" id="cloudSignInBtn">Sign In</button></div></form></dialog>
   <nav class="bottom-nav" aria-label="Main navigation">
