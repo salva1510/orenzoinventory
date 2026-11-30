@@ -262,6 +262,22 @@ const WAYBILL_ALIASES={
  "myrahydrating":"myralotion",
  "motsapple":"mottsapple",
  "speculosbiscuit":"speculos"
+,
+ "americangardenvegetarianmayonnaise":"americanmayo",
+ "angelapcbox":"angelallpurpose",
+ "arlacheesyspreadbig":"arlaspread240grms",
+ "arlacheesyspreadsmall":"arlaspread140grms",
+ "bearbrandpowderedmilk":"bearbrand",
+ "begasliced":"begaslicedcheese1kg",
+ "finetispread200g":"finettihazelnut200g",
+ "goyadoublehazelnutspread":"goyahazelnut",
+ "mottsapplejuice254l":"mottsapple",
+ "myrahydratingglowvitaminlotion":"myralotion",
+ "pistachiodubaichocolate":"pistacio",
+ "stivesgentlesmoothingscrub50g":"stives",
+ "sweetpeafoaminghandwash":"sweetpea",
+ "teriyakican":"chickenteriyaki",
+ "topchizcheddar250g":"topchees"
 };
 const WAYBILL_TARGET_FILTERS={
  "sweetpea":p=>String(p.category||"").trim().toLowerCase()==="personal care"&&String(p.unit||"").trim().toLowerCase()==="pc",
