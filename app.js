@@ -222,6 +222,7 @@ const WAYBILL_ALIASES={
  "crumbsspeculoos":"speculoscrumbs",
  "cadburyinnerbox":"cadburydairymilk11g",
  "blestcharcoal":"charcoalabsorber",
+ "enchanteurpowder":"enchanteur",
  "bananamilkpercase":"bananamilk",
  "easyprocheesesauce":"easypro",
  "250gmozzarepacked":"superstretchymozza250g",
@@ -236,7 +237,7 @@ const WAYBILL_ALIASES={
 };
 const WAYBILL_TARGET_FILTERS={
  "easymeltsliced":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
- "hansungpork":p=>String(p.category||"").trim().toLowerCase()==="uncategorized",
+ "hansungpork":p=>String(p.category||"").trim().toLowerCase()==="canned goods",
  "suavesoap":p=>String(p.unit||"").trim().toLowerCase()==="pcs",
  "magnoliaquickmelt":p=>String(p.category||"").trim().toLowerCase()==="cheese"
 };
