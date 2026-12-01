@@ -22,6 +22,8 @@
       <span id="cloudStatus" class="cloud-status">Local mode</span><button class="btn btn-ghost" id="cloudLoginBtn" type="button">Login / Sync</button><button class="btn btn-ghost" id="cloudSignOutBtn" type="button" hidden>Sign out</button><button class="btn btn-ghost" id="installAppBtn" type="button" hidden>Install App</button>
       <button class="btn btn-ghost" id="stockInImportBtn" type="button">Import Stock In Excel</button>
       <button class="btn btn-ghost" id="waybillImportBtn" type="button">Waybill Stock Out</button>
+      <button class="btn btn-ghost" id="historyOpenBtn" type="button">Stock History</button>
+      <button class="btn btn-ghost" id="backupOpenBtn" type="button">Backup Center</button>
       <button class="btn btn-ghost" id="importBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v4h16v-4"/></svg>Import CSV</button>
       <button class="btn btn-gold" id="addProductBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add Product</button>
       <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
@@ -144,6 +146,18 @@
     </div>
     <div class="waybill-footer"><span>Review carefully before applying stock deductions.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="waybillCancel">Cancel</button><button type="button" class="btn btn-gold" id="waybillApply" disabled>Apply Stock Out</button></div></div>
   </dialog>
+  <dialog id="historyDialog" class="wide-dialog">
+    <div class="waybill-header"><div class="waybill-brand-icon">↕</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · AUDIT</p><h2>Stock Movement History</h2><p id="historySummary">Recent stock movements</p></div><button type="button" class="close-btn" id="historyClose">×</button></div>
+    <div class="waybill-content"><div class="waybill-table-card"><div class="table-wrap"><table><thead><tr><th>Date / Time</th><th>Product</th><th>Movement</th><th>Qty</th><th>Before</th><th>After</th><th>Reference / Notes</th></tr></thead><tbody id="historyRows"></tbody></table></div></div><div class="waybill-note"><span>ⓘ</span><p>Audit history starts when this feature is deployed. Past movements are not reconstructed from current stock balances.</p></div></div>
+  </dialog>
+  <dialog id="backupDialog" class="wide-dialog">
+    <div class="waybill-header"><div class="waybill-brand-icon">⬡</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · DATA PROTECTION</p><h2>Cloud Backup Center</h2><p>Create a protected snapshot or preview a restore.</p></div><button type="button" class="close-btn" id="backupClose">×</button></div>
+    <div class="waybill-content"><div class="waybill-intro"><strong>Protect your inventory data</strong><span>Cloud backups store a snapshot of your current product records. Restore preview updates matching product IDs and adds missing ones; it does not delete extra current products.</span></div>
+      <div class="dialog-actions backup-actions"><button type="button" class="btn btn-gold" id="backupCreateBtn">Create Cloud Backup</button><button type="button" class="btn btn-outline" id="backupExportBtn">Download JSON Backup</button></div>
+      <div class="waybill-table-card"><div class="waybill-table-heading"><strong>Cloud backup history</strong><span>Latest 50 snapshots</span></div><div class="table-wrap"><table><thead><tr><th>Created</th><th>Label</th><th>Products</th><th>Action</th></tr></thead><tbody id="backupRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
+      <div class="waybill-note"><span>ⓘ</span><p>Restore changes stock quantities for matching product IDs only after your confirmation. Downloaded backups are separate files; store them securely.</p></div>
+    </div>
+  </dialog>
   <dialog id="accountDialog" class="account-dialog">
     <div class="account-dialog-inner">
       <div class="dialog-head"><div><p class="eyebrow">ORENZO INVENTORY PRO · PREMIUM</p><h2>My Account</h2></div><button type="button" class="close-btn" id="accountClose" aria-label="Close">×</button></div>
@@ -165,6 +179,6 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="pwa-register.js" defer></script>
-  <script src="app.js?v=waybill-multi-file-20261130"></script>
+  <script src="app.js?v=enterprise-audit-backup-20261201"></script>
 </body>
 </html>
