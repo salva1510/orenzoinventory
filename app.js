@@ -604,9 +604,14 @@ document.querySelectorAll("[data-nav]").forEach(button=>button.addEventListener(
   $("statusFilter").value="expired";render();
   $("productRows").closest(".panel").scrollIntoView({behavior:"smooth",block:"start"});
  }else if(action==="account"){
-  window.scrollTo({top:0,behavior:"smooth"});
-  if(!currentCloudUser)$("cloudAuthDialog").showModal();
-  else cloudStatus("Cloud connected · "+products.length+" products",true);
+  if(!currentCloudUser){$("cloudAuthDialog").showModal();return;}
+  const email=currentCloudUser.email||"Connected account";
+  $("accountEmail").textContent=email;
+  $("accountEmailDetail").textContent=email;
+  $("accountProducts").textContent=products.length.toLocaleString();
+  $("accountSync").textContent="Active";
+  $("accountRole").textContent="Premium account · Cloud connected";
+  $("accountDialog").showModal();
  }
 }));
 
@@ -622,3 +627,8 @@ if(navDock&&navToggle){
   navToggle.querySelector(".nav-toggle-icon").textContent=collapsed?"›":"‹";
  });
 }
+
+
+// Premium account panel controls
+$("accountClose").onclick=$("accountDone").onclick=()=> $("accountDialog").close();
+$("accountSignOut").onclick=()=>{ $("accountDialog").close(); $("cloudSignOutBtn").click(); };
