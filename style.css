@@ -1109,3 +1109,31 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
 .po-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff3d8;color:#956500;font-size:9px;font-weight:800}
 @media(max-width:720px){.procurement-grid{grid-template-columns:1fr}.po-form{grid-template-columns:1fr 1fr}#procurementDialog .waybill-content{padding:13px}}
 @media(max-width:460px){.po-form{grid-template-columns:1fr}.po-form .po-notes{grid-column:auto}.procurement-form{grid-template-columns:1fr}}
+
+
+/* Expiry Intelligence and FEFO */
+#expiryIntelDialog{width:min(1180px,calc(100% - 28px));max-height:92vh;overflow:auto;padding:0;border:1px solid #e8dfcb;border-radius:22px}
+#expiryIntelDialog .waybill-header{background:linear-gradient(110deg,#171a20,#342b1b);color:#fff}
+#expiryIntelDialog .waybill-heading h2{color:#fff}
+#expiryIntelDialog .waybill-heading p:last-child{color:#d4d0c6}
+#expiryIntelDialog .waybill-content{padding:20px 24px;display:flex;flex-direction:column;gap:15px}
+.expiry-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.expiry-kpis>div{padding:15px;border:1px solid #eee5d2;border-radius:13px;background:linear-gradient(145deg,#fff,#fff9eb);display:flex;flex-direction:column;gap:6px}
+.expiry-kpis span{font-size:11px;color:#887957}
+.expiry-kpis strong{font:800 24px Manrope;color:#272d37}
+.batch-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.batch-form label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#786b52}
+.batch-form input,.batch-form select{width:100%;min-height:40px;padding:9px 11px;border:1px solid #e7e1d6;border-radius:10px;background:#fff;font-size:12px}
+.batch-form button{min-height:40px}
+#expiryIntelDialog .table-wrap{overflow:auto;max-height:42vh}
+#expiryIntelDialog table{width:100%;min-width:800px;border-collapse:collapse}
+#expiryIntelDialog th{position:sticky;top:0;background:#f7f4ec;color:#776744;font-size:10px;text-align:left;padding:11px}
+#expiryIntelDialog td{padding:11px;border-top:1px solid #eeeae2;font-size:11px}
+.batch-status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.batch-status.expired{background:#ffe5e5;color:#a52e2e}
+.batch-status.urgent{background:#fff0dc;color:#b65b08}
+.batch-status.soon{background:#fff5d8;color:#9a7200}
+.batch-status.upcoming{background:#eaf1ff;color:#355b9a}
+.batch-status.ok{background:#e8f7ef;color:#18764c}
+@media(max-width:720px){#expiryIntelDialog .waybill-content{padding:13px}.batch-form{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.batch-form{grid-template-columns:1fr}.expiry-kpis{gap:7px}.expiry-kpis>div{padding:10px}.expiry-kpis strong{font-size:20px}}
