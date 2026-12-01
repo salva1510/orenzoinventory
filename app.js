@@ -148,11 +148,17 @@ $("productForm").onsubmit=e=>{
  const i=products.findIndex(x=>x.id===id);if(i>=0)products[i]=p;else products.push(p);
  $("productDialog").close();save();
 };
-$("movementForm").onsubmit=e=>{
+$("movementForm").onsubmit=async e=>{
  e.preventDefault();const p=products.find(x=>x.id===$("movementProductId").value);if(!p)return;
  const qty=Number($("movementQty").value);const btn=$("movementTitle").textContent;
+ if(!Number.isFinite(qty)||qty<=0){alert("Enter a valid quantity.");return;}
  if(btn==="Stock Out"&&qty>Number(p.quantity)){alert("Insufficient stock. Available: "+p.quantity);return;}
- p.quantity+=btn==="Stock In"?qty:-qty;$("movementDialog").close();save();
+ const previous=Number(p.quantity)||0,delta=btn==="Stock In"?qty:-qty;
+ p.quantity=previous+delta;
+ const ok=await save();
+ if(!ok){p.quantity=previous;localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();return;}
+ await recordStockMovements([{product_id:p.id,product_name:p.name,movement_type:btn==="Stock In"?"stock_in":"stock_out",quantity:qty,previous_quantity:previous,new_quantity:p.quantity,unit:p.unit,reference:$("movementNote").value.trim(),notes:"Manual movement"}]);
+ $("movementDialog").close();
 };
 $("productRows").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
@@ -406,10 +412,12 @@ $("waybillApply").onclick=async()=>{
  const shortageCount=selected.filter(r=>r.qty>(Number(products.find(p=>p.id===r.productId)?.quantity)||0)).length;
  if(!confirm(`I-Stock Out ang ${selected.length} matched products? Actual stock na mababawas: ${actual.toLocaleString()} units. ${shortageCount} item(s) na kulang ang stock ay ibababa sa 0. Hindi gagalawin ang Store Supplies at Frozen Store.`))return;
  const before=selected.map(r=>({id:r.productId,quantity:Number(products.find(p=>p.id===r.productId).quantity)}));
- selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);const available=Number(p.quantity)||0;const deducted=Math.min(available,r.qty);const shortage=Math.max(0,r.qty-available);p.quantity=Math.max(0,available-r.qty);p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${deducted}${shortage?` · requested ${r.qty}; shortage ${shortage}; set stock to 0`:""}`].filter(Boolean).join(" | ");});
+ const auditRows=[];
+ selected.forEach(r=>{const p=products.find(x=>x.id===r.productId);const available=Number(p.quantity)||0;const deducted=Math.min(available,r.qty);const shortage=Math.max(0,r.qty-available);p.quantity=Math.max(0,available-r.qty);if(deducted>0)auditRows.push({product_id:p.id,product_name:p.name,movement_type:"stock_out",quantity:deducted,previous_quantity:available,new_quantity:p.quantity,unit:p.unit,reference:waybillFingerprint.slice(0,12),notes:"Waybill import"+(shortage?" · shortage "+shortage:"")});p.notes=[p.notes||"",`Waybill CSV ${waybillFingerprint.slice(0,12)} · Stock Out ${deducted}${shortage?` · requested ${r.qty}; shortage ${shortage}; set stock to 0`:""}`].filter(Boolean).join(" | ");});
  $("waybillApply").disabled=true;
  const ok=await syncCloudInventory();
  if(!ok){before.forEach(b=>{const p=products.find(x=>x.id===b.id);if(p)p.quantity=b.quantity;});localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();$("waybillApply").disabled=false;return;}
+ await recordStockMovements(auditRows);
  prior.push(waybillFingerprint);localStorage.setItem(WAYBILL_IMPORTS_KEY,JSON.stringify(prior));
  alert(`Stock Out saved to cloud: ${selected.length} products, ${actual.toLocaleString()} units actually deducted. ${shortageCount} item(s) with insufficient stock were set to 0. Skipped ${waybillRows.length-selected.length} unmatched or ambiguous item(s) for review.`);
  $("waybillDialog").close();
@@ -508,8 +516,11 @@ $("stockInApply").onclick=async()=>{
  const total=selected.reduce((n,r)=>n+r.qty,0);
  if(!confirm(`I-Stock In ang ${selected.length} products na may kabuuang ${total.toLocaleString()} units? Hindi isasama ang ${stockInRows.length-selected.length} unmatched o hindi pa napipiling rows.`))return;
  const before=changes.map(x=>({id:x.p.id,quantity:Number(x.p.quantity)||0,notes:x.p.notes||""}));
+ const auditRows=[];
  changes.forEach(({row,p})=>{
-  p.quantity=(Number(p.quantity)||0)+row.qty;
+  const previous=Number(p.quantity)||0;
+  p.quantity=previous+row.qty;
+  auditRows.push({product_id:p.id,product_name:p.name,movement_type:"stock_in",quantity:row.qty,previous_quantity:previous,new_quantity:p.quantity,unit:p.unit,reference:stockInFingerprint.slice(0,12),notes:"Bulk Stock In "+(row.date||"file import")});
   p.notes=[p.notes||"",`Bulk Stock In ${row.date||"file import"} · ${row.qty} ${p.unit} · ${stockInFingerprint.slice(0,12)}`].filter(Boolean).join(" | ");
  });
  $("stockInApply").disabled=true;
@@ -519,6 +530,7 @@ $("stockInApply").onclick=async()=>{
   localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
   $("stockInApply").disabled=false;return;
  }
+ await recordStockMovements(auditRows);
  prior.push(stockInFingerprint);localStorage.setItem(STOCK_IN_IMPORTS_KEY,JSON.stringify(prior));
  alert(`Stock In saved to cloud: ${selected.length} products, ${total.toLocaleString()} units added. Skipped ${stockInRows.length-selected.length} unmatched or unselected rows.`);
  $("stockInImportDialog").close();
@@ -614,6 +626,78 @@ document.querySelectorAll("[data-nav]").forEach(button=>button.addEventListener(
   $("accountDialog").showModal();
  }
 }));
+
+
+
+// ENTERPRISE MODULE: stock movement audit trail + cloud backup center.
+async function recordStockMovements(entries){
+ if(!currentCloudUser||!entries.length)return false;
+ const rows=entries.filter(x=>Number(x.quantity)>0).map(x=>({
+  user_id:currentCloudUser.id,product_id:String(x.product_id),product_name:String(x.product_name||"Unknown product"),
+  movement_type:x.movement_type,quantity:Number(x.quantity),previous_quantity:Number(x.previous_quantity),
+  new_quantity:Number(x.new_quantity),unit:x.unit||"",reference:x.reference||"",notes:x.notes||"",
+  created_by:currentCloudUser.id
+ }));
+ if(!rows.length)return true;
+ const {error}=await cloudClient.from("stock_movements").insert(rows);
+ if(error){console.error("Stock audit insert failed:",error);alert("Stock quantity was saved, but audit history could not be recorded: "+error.message);return false;}
+ return true;
+}
+async function loadStockHistory(){
+ if(!currentCloudUser)return;
+ $("historyRows").innerHTML='<tr><td colspan="7">Loading movement history…</td></tr>';
+ $("historyDialog").showModal();
+ const {data,error}=await cloudClient.from("stock_movements").select("*").eq("user_id",currentCloudUser.id).order("created_at",{ascending:false}).limit(500);
+ if(error){$("historyRows").innerHTML='<tr><td colspan="7">Could not load history: '+esc(error.message)+'</td></tr>';return;}
+ const rows=data||[];
+ $("historySummary").textContent=rows.length+" recent movement record(s) · newest first";
+ $("historyRows").innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(new Date(r.created_at).toLocaleString())+'</td><td>'+esc(r.product_name)+'</td><td>'+esc(r.movement_type.replaceAll("_"," ").toUpperCase())+'</td><td>'+Number(r.quantity).toLocaleString()+' '+esc(r.unit||"")+'</td><td>'+Number(r.previous_quantity??0).toLocaleString()+'</td><td>'+Number(r.new_quantity??0).toLocaleString()+'</td><td>'+esc([r.reference,r.notes].filter(Boolean).join(" · ")||"—")+'</td></tr>').join(""):'<tr><td colspan="7">No movements recorded yet. New stock movements will appear here.</td></tr>';
+}
+async function loadCloudBackups(){
+ if(!currentCloudUser)return;
+ $("backupRows").innerHTML='<tr><td colspan="4">Loading backups…</td></tr>';
+ const {data,error}=await cloudClient.from("backup_snapshots").select("id,label,record_count,created_at").eq("user_id",currentCloudUser.id).order("created_at",{ascending:false}).limit(50);
+ if(error){$("backupRows").innerHTML='<tr><td colspan="4">Could not load backups: '+esc(error.message)+'</td></tr>';return;}
+ const rows=data||[];
+ $("backupRows").innerHTML=rows.length?rows.map(b=>'<tr><td>'+esc(new Date(b.created_at).toLocaleString())+'</td><td>'+esc(b.label)+'</td><td>'+Number(b.record_count).toLocaleString()+'</td><td><button class="btn btn-outline backup-restore-btn" data-backup="'+esc(b.id)+'" type="button">Preview restore</button></td></tr>').join(""):'<tr><td colspan="4">No cloud backups yet.</td></tr>';
+}
+$("historyOpenBtn").onclick=loadStockHistory;
+$("historyClose").onclick=()=>$("historyDialog").close();
+$("backupOpenBtn").onclick=()=>{$("backupDialog").showModal();loadCloudBackups();};
+$("backupClose").onclick=()=>$("backupDialog").close();
+$("backupCreateBtn").onclick=async()=>{
+ if(!currentCloudUser){alert("Mag-login muna sa cloud.");return;}
+ if(!confirm("Gumawa ng cloud backup ng kasalukuyang "+products.length+" product records? Walang babaguhin sa inventory."))return;
+ $("backupCreateBtn").disabled=true;$("backupCreateBtn").textContent="Creating…";
+ const payload={schema_version:1,created_at:new Date().toISOString(),products:products.map(p=>({...p}))};
+ const {error}=await cloudClient.from("backup_snapshots").insert({user_id:currentCloudUser.id,label:"Manual backup",payload,record_count:products.length});
+ $("backupCreateBtn").disabled=false;$("backupCreateBtn").textContent="Create Cloud Backup";
+ if(error){alert("Backup failed: "+error.message);return;}
+ alert("Cloud backup created successfully. "+products.length+" product records saved.");
+ loadCloudBackups();
+};
+$("backupRows").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-backup]");if(!b)return;
+ const {data,error}=await cloudClient.from("backup_snapshots").select("id,label,payload,record_count,created_at").eq("user_id",currentCloudUser.id).eq("id",b.dataset.backup).single();
+ if(error){alert("Hindi mabuksan ang backup: "+error.message);return;}
+ const saved=Array.isArray(data.payload?.products)?data.payload.products:[];
+ if(!saved.length){alert("Walang product data sa napiling backup.");return;}
+ const preview="Backup: "+data.label+"\nDate: "+new Date(data.created_at).toLocaleString()+"\nRecords: "+saved.length+"\n\nRestore preview lang muna. Kapag nagpatuloy, ia-update ang matching product IDs at idaragdag ang nawawalang IDs. Hindi buburahin ang kasalukuyang extra products.";
+ if(!confirm(preview+"\n\nContinue with restore?"))return;
+ const before=products.map(p=>({...p}));
+ const map=new Map(products.map(p=>[String(p.id),p]));
+ saved.forEach(p=>{const existing=map.get(String(p.id));if(existing)Object.assign(existing,p);else products.push({...p});});
+ const ok=await syncCloudInventory();
+ if(!ok){products=before;localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();alert("Restore failed during cloud sync. Current local data was rolled back.");return;}
+ alert("Restore completed. Existing matching product IDs were restored and missing IDs were added. No other product records were deleted.");
+ $("backupDialog").close();
+});
+$("backupExportBtn").onclick=()=>{
+ const payload={app:"Orenzo Inventory Pro",exported_at:new Date().toISOString(),products:products.map(p=>({...p}))};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="orenzo-inventory-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
+};
 
 render();
 
