@@ -22,6 +22,8 @@
       <span id="cloudStatus" class="cloud-status">Local mode</span><button class="btn btn-ghost" id="cloudLoginBtn" type="button">Login / Sync</button><button class="btn btn-ghost" id="cloudSignOutBtn" type="button" hidden>Sign out</button><button class="btn btn-ghost" id="installAppBtn" type="button" hidden>Install App</button>
       <button class="btn btn-ghost" id="stockInImportBtn" type="button">Import Stock In Excel</button>
       <button class="btn btn-ghost" id="waybillImportBtn" type="button">Waybill Stock Out</button>
+      <button class="btn btn-ghost" id="barcodeScannerOpenBtn" type="button">Barcode Scanner</button>
+      <button class="btn btn-ghost" id="barcodeLabelsBtn" type="button">Print Barcode Labels</button>
       <button class="btn btn-ghost" id="historyOpenBtn" type="button">Stock History</button>
       <button class="btn btn-ghost" id="backupOpenBtn" type="button">Backup Center</button>
       <button class="btn btn-ghost" id="importBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v4h16v-4"/></svg>Import CSV</button>
@@ -188,7 +190,21 @@
       <div class="dialog-actions"><button type="button" class="btn btn-outline" id="recordSaleCancel">Cancel</button><button type="submit" class="btn btn-gold" id="recordSaleSubmit">Confirm Sale & Deduct Stock</button></div>
     </form>
   </dialog>
-  <dialog id="accountDialog" class="account-dialog">
+  <dialog id="barcodeScannerDialog" class="wide-dialog">
+  <div class="waybill-header"><div class="waybill-brand-icon">▦</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · SMART SCAN</p><h2>Barcode Scanner</h2><p>Scan a product barcode to find or register its product record.</p></div><button type="button" class="close-btn" id="barcodeScannerClose">×</button></div>
+  <div class="waybill-content">
+    <div class="scanner-layout">
+      <div class="scanner-camera-wrap"><video id="barcodeVideo" playsinline muted></video><div class="scanner-frame"><span></span></div><p id="barcodeCameraStatus">Camera is not active.</p></div>
+      <div class="scanner-controls">
+        <button type="button" class="btn btn-gold" id="barcodeCameraStart">Start Camera Scanner</button>
+        <label>Or enter / scan barcode manually<input id="barcodeManualInput" inputmode="numeric" autocomplete="off" placeholder="Scan with USB scanner or type barcode"></label>
+        <button type="button" class="btn btn-outline" id="barcodeManualFind">Find Product</button>
+        <p class="muted" id="barcodeScanResult">Camera scanning requires browser camera permission and HTTPS.</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="accountDialog" class="account-dialog">
     <div class="account-dialog-inner">
       <div class="dialog-head"><div><p class="eyebrow">ORENZO INVENTORY PRO · PREMIUM</p><h2>My Account</h2></div><button type="button" class="close-btn" id="accountClose" aria-label="Close">×</button></div>
       <div class="account-profile"><div class="account-avatar-wrap"><img id="accountAvatarPreview" class="account-avatar-image" alt="Account avatar" hidden><div id="accountAvatarFallback" class="account-avatar"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8.2"/><path d="M8.5 41c1.4-8.1 7.2-12.4 15.5-12.4S38.1 32.9 39.5 41"/></svg></div><button type="button" id="accountAvatarEdit" class="account-avatar-edit" title="Change profile photo" aria-label="Change profile photo">✎</button><input id="accountAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div><div class="account-profile-text"><strong id="accountEmail">—</strong><span id="accountRole">Premium account</span><button type="button" id="accountAvatarChange" class="account-avatar-change">Change photo</button></div><span class="account-live"><i></i> Connected</span></div>
@@ -209,6 +225,6 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="pwa-register.js" defer></script>
-  <script src="app.js?v=enterprise-analytics-sales-20261201"></script>
+  <script src="app.js?v=barcode-scanner-labels-20261201"></script>
 </body>
 </html>
