@@ -144,6 +144,15 @@
     </div>
     <div class="waybill-footer"><span>Review carefully before applying stock deductions.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="waybillCancel">Cancel</button><button type="button" class="btn btn-gold" id="waybillApply" disabled>Apply Stock Out</button></div></div>
   </dialog>
+  <dialog id="accountDialog" class="account-dialog">
+    <div class="account-dialog-inner">
+      <div class="dialog-head"><div><p class="eyebrow">ORENZO INVENTORY PRO · PREMIUM</p><h2>My Account</h2></div><button type="button" class="close-btn" id="accountClose" aria-label="Close">×</button></div>
+      <div class="account-profile"><div class="account-avatar">O</div><div class="account-profile-text"><strong id="accountEmail">—</strong><span id="accountRole">Premium account</span></div><span class="account-live"><i></i> Connected</span></div>
+      <div class="account-stats"><div><span>Products</span><strong id="accountProducts">0</strong></div><div><span>Cloud sync</span><strong id="accountSync">Active</strong></div></div>
+      <div class="account-info"><div><span>Account email</span><strong id="accountEmailDetail">—</strong></div><div><span>Edition</span><strong>Orenzo Inventory Pro · Premium Edition</strong></div><div><span>Data storage</span><strong>Cloud database</strong></div></div>
+      <div class="dialog-actions account-actions"><button type="button" class="btn btn-outline" id="accountDone">Close</button><button type="button" class="btn btn-ghost" id="accountSignOut">Sign out</button></div>
+    </div>
+  </dialog>
   <dialog id="cloudAuthDialog"><form method="dialog"><div class="dialog-head"><div><p class="eyebrow">CLOUD ACCOUNT</p><h2>Sign in to Orenzo Inventory</h2></div><button type="button" class="close-btn" id="cloudAuthClose">×</button></div><p class="muted">Gamitin ang parehong account sa laptop at cellphone para makita ang iisang inventory.</p><label>Email<input id="cloudEmail" type="email" autocomplete="email" required placeholder="orenzoinventory@gmail.com" value="orenzoinventory@gmail.com" readonly></label><label>Password<input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><div class="dialog-actions"><button type="button" class="btn btn-outline" id="cloudAuthCancel">Cancel</button><button type="button" class="btn btn-outline" id="cloudCreateBtn">Create Account</button><button type="button" class="btn btn-gold" id="cloudSignInBtn">Sign In</button></div></form></dialog>
   <nav class="bottom-nav" aria-label="Main navigation">
     <button type="button" class="nav-toggle" id="navToggle" aria-label="Hide navigation" title="Hide navigation"><span class="nav-toggle-icon">‹</span></button>
