@@ -1020,3 +1020,19 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
 #accountDialog .account-avatar-change{align-self:flex-start;padding:0;border:0;background:none;color:#9a701d;font-size:10px;font-weight:700;cursor:pointer}
 #accountDialog .account-avatar-change:hover{text-decoration:underline}
 #accountDialog .account-profile-text{gap:5px}
+
+
+/* Enterprise Stock History & Backup Center */
+#historyDialog,#backupDialog{width:min(1180px,calc(100% - 28px));max-height:90vh;overflow:auto;border:1px solid #e8dfcb;border-radius:22px;padding:0}
+#historyDialog .waybill-content,#backupDialog .waybill-content{padding:20px 24px}
+#historyDialog .waybill-header,#backupDialog .waybill-header{position:sticky;top:0;z-index:2;background:linear-gradient(110deg,#171a20,#342b1b);color:#fff}
+#historyDialog .waybill-heading h2,#backupDialog .waybill-heading h2{color:#fff}
+#historyDialog .waybill-heading p:last-child,#backupDialog .waybill-heading p:last-child{color:#d4d0c6}
+#historyDialog .table-wrap,#backupDialog .table-wrap{overflow:auto;max-height:48vh}
+#historyDialog table,#backupDialog table{width:100%;min-width:760px;border-collapse:collapse}
+#historyDialog th,#backupDialog th{position:sticky;top:0;background:#f7f4ec;color:#776744;font-size:10px;letter-spacing:.7px;text-align:left;padding:12px}
+#historyDialog td,#backupDialog td{padding:12px;border-top:1px solid #eeeae2;font-size:11px;white-space:normal}
+#historyDialog tbody tr:hover,#backupDialog tbody tr:hover{background:#fffaf0}
+.backup-actions{justify-content:flex-start;margin:16px 0}
+.backup-restore-btn{min-height:32px;padding:6px 10px;font-size:10px}
+@media(max-width:600px){#historyDialog .waybill-content,#backupDialog .waybill-content{padding:12px}#historyDialog .waybill-header,#backupDialog .waybill-header{padding:14px}}
