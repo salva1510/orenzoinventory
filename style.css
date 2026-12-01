@@ -1058,3 +1058,21 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
 #recordSaleDialog{width:min(520px,calc(100% - 28px))}
 @media(max-width:900px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.analytics-sales{grid-template-columns:1fr}.analytics-actions{width:100%}.analytics-actions .btn{flex:1}.analytics-grid{gap:8px}.analytics-card{padding:12px}.analytics-card strong{font-size:17px}}
+
+
+/* Premium barcode scanner */
+#barcodeScannerDialog{width:min(940px,calc(100% - 28px));max-height:90vh;overflow:auto;padding:0;border:1px solid #e8dfcb;border-radius:22px}
+#barcodeScannerDialog .waybill-header{background:linear-gradient(110deg,#171a20,#342b1b);color:#fff}
+#barcodeScannerDialog .waybill-heading h2{color:#fff}
+#barcodeScannerDialog .waybill-heading p:last-child{color:#d4d0c6}
+.scanner-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:20px}
+.scanner-camera-wrap{position:relative;min-height:280px;background:#151820;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff}
+#barcodeVideo{width:100%;height:280px;object-fit:cover}
+.scanner-frame{position:absolute;width:70%;height:90px;border:2px solid #e9bd5a;border-radius:12px;box-shadow:0 0 0 999px #0003;pointer-events:none}
+.scanner-frame span{position:absolute;left:0;right:0;top:50%;height:2px;background:#f7cf6d;box-shadow:0 0 10px #f7cf6d}
+#barcodeCameraStatus{font-size:11px;padding:10px;text-align:center;margin:0}
+.scanner-controls{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.scanner-controls label{font-size:12px;color:#7c6d53;display:flex;flex-direction:column;gap:7px}
+.scanner-controls input{width:100%;min-height:44px;border:1px solid #e6dfd3;border-radius:10px;padding:10px 12px}
+#barcodeScanResult{font-size:12px;line-height:1.5;background:#fff9ec;border:1px solid #f0e2c2;border-radius:12px;padding:12px}
+@media(max-width:650px){.scanner-layout{grid-template-columns:1fr}.scanner-camera-wrap,#barcodeVideo{min-height:220px;height:220px}}
