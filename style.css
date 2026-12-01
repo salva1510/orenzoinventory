@@ -1036,3 +1036,25 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
 .backup-actions{justify-content:flex-start;margin:16px 0}
 .backup-restore-btn{min-height:32px;padding:6px 10px;font-size:10px}
 @media(max-width:600px){#historyDialog .waybill-content,#backupDialog .waybill-content{padding:12px}#historyDialog .waybill-header,#backupDialog .waybill-header{padding:14px}}
+
+
+/* Executive analytics */
+.analytics-panel{margin-bottom:22px}
+.analytics-actions{display:flex;gap:8px;flex-wrap:wrap}
+.analytics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.analytics-card{padding:17px;border:1px solid #ece5d8;border-radius:15px;background:linear-gradient(145deg,#fff,#fffaf0);display:flex;flex-direction:column;gap:8px;min-width:0}
+.analytics-card span,.analytics-sales span{font-size:11px;color:#8a7a5d}
+.analytics-card strong{font:800 clamp(17px,2vw,24px) Manrope;color:#242936;overflow-wrap:anywhere}
+.analytics-card small,.analytics-sales small{font-size:10px;color:#9297a0}
+.analytics-sales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.analytics-sales>div{padding:15px 17px;border:1px solid #ece8df;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:7px}
+.analytics-sales strong{font:800 21px Manrope;color:#1e2835;overflow-wrap:anywhere}
+.analytics-footnote{font-size:11px;color:#898d96;margin:14px 2px 0}
+.sale-preview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0;padding:14px;border:1px solid #eadfca;border-radius:14px;background:#fffaf0}
+.sale-preview>div{display:flex;flex-direction:column;gap:5px}
+.sale-preview span,.sale-preview small{font-size:10px;color:#8d826d}
+.sale-preview strong{font:800 18px Manrope;color:#282e39}
+.sale-preview small{grid-column:1/-1}
+#recordSaleDialog{width:min(520px,calc(100% - 28px))}
+@media(max-width:900px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.analytics-sales{grid-template-columns:1fr}.analytics-actions{width:100%}.analytics-actions .btn{flex:1}.analytics-grid{gap:8px}.analytics-card{padding:12px}.analytics-card strong{font-size:17px}}
