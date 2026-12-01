@@ -26,6 +26,7 @@
       <button class="btn btn-ghost" id="barcodeLabelsBtn" type="button">Print Barcode Labels</button>
       <button class="btn btn-ghost" id="historyOpenBtn" type="button">Stock History</button>
       <button class="btn btn-ghost" id="procurementOpenBtn" type="button">Procurement Center</button>
+      <button class="btn btn-ghost" id="expiryIntelOpenBtn" type="button">Expiry Intelligence</button>
       <button class="btn btn-ghost" id="backupOpenBtn" type="button">Backup Center</button>
       <button class="btn btn-ghost" id="importBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v4h16v-4"/></svg>Import CSV</button>
       <button class="btn btn-gold" id="addProductBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add Product</button>
@@ -205,6 +206,25 @@
     </div>
   </div>
 </dialog>
+<dialog id="expiryIntelDialog" class="wide-dialog">
+ <div class="waybill-header"><div class="waybill-brand-icon">◷</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · EXPIRY CONTROL</p><h2>Expiry Intelligence & FEFO</h2><p>Track expiry by batch and prioritize earliest-expiring stock.</p></div><button type="button" class="close-btn" id="expiryIntelClose">×</button></div>
+ <div class="waybill-content">
+  <div class="expiry-kpis"><div><span>Expired batches</span><strong id="batchExpiredCount">0</strong></div><div><span>Expiring in 30 days</span><strong id="batchSoonCount">0</strong></div><div><span>Tracked batches</span><strong id="batchTotalCount">0</strong></div></div>
+  <section class="procurement-card batch-add-card"><h3>Add Expiry Batch</h3><form id="batchForm" class="batch-form">
+   <label>Product<select id="batchProduct" required></select></label>
+   <label>Batch / Lot number<input id="batchNumber" placeholder="Optional lot number"></label>
+   <label>Expiry date<input id="batchExpiry" type="date" required></label>
+   <label>Batch quantity<input id="batchQty" type="number" min="0.001" step="0.001" required></label>
+   <label>Unit<input id="batchUnit" placeholder="Product unit"></label>
+   <label>Notes<input id="batchNotes" placeholder="Optional notes"></label>
+   <button class="btn btn-gold" id="batchSaveBtn" type="submit">Save Expiry Batch</button>
+  </form></section>
+  <section class="procurement-card"><div class="panel-head"><div><h3>FEFO Priority Queue</h3><p class="muted">First Expiry, First Out — earliest valid expiry first.</p></div><button class="btn btn-outline" id="batchRefreshBtn" type="button">Refresh</button></div>
+   <div class="waybill-table-card"><div class="table-wrap"><table><thead><tr><th>Priority</th><th>Product</th><th>Batch / Lot</th><th>Expiry</th><th>Days left</th><th>Batch qty</th><th>FEFO status</th></tr></thead><tbody id="batchRows"><tr><td colspan="7">Loading batches…</td></tr></tbody></table></div></div>
+  </section>
+  <div class="waybill-note"><span>ⓘ</span><p>Batch quantities are tracked separately and do not change the main product on-hand quantity. FEFO is a recommendation queue only; stock deduction or batch allocation must be confirmed separately.</p></div>
+ </div>
+</dialog>
 <dialog id="procurementDialog" class="wide-dialog">
  <div class="waybill-header"><div class="waybill-brand-icon">▤</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · PROCUREMENT</p><h2>Supplier & Warehouse Center</h2><p>Manage supplier contacts, storage locations, and purchase orders.</p></div><button type="button" class="close-btn" id="procurementClose">×</button></div>
  <div class="waybill-content">
@@ -250,6 +270,6 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="pwa-register.js" defer></script>
-  <script src="app.js?v=procurement-center-20261201"></script>
+  <script src="app.js?v=expiry-fefo-20261201"></script>
 </body>
 </html>
