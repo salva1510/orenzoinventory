@@ -784,6 +784,68 @@ $("recordSaleForm").onsubmit=async e=>{
  alert("Sale recorded and inventory updated successfully.");
 };
 
+
+
+// ENTERPRISE MODULE: barcode scanner and printable product labels.
+let barcodeStream=null,barcodeScanActive=false,barcodeDetector=null,barcodeFrame=null;
+function stopBarcodeCamera(){
+ barcodeScanActive=false;
+ if(barcodeFrame)cancelAnimationFrame(barcodeFrame);
+ barcodeFrame=null;
+ if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null;}
+ $("barcodeVideo").srcObject=null;
+ $("barcodeCameraStatus").textContent="Camera stopped.";
+ $("barcodeCameraStart").disabled=false;
+}
+async function startBarcodeCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){$("barcodeCameraStatus").textContent="Camera API unavailable. Use manual / USB scanner input.";return;}
+ if(!("BarcodeDetector" in window)){ $("barcodeCameraStatus").textContent="Native barcode detection is not supported in this browser. Use a USB scanner or manual input.";return;}
+ try{
+  const formats=await BarcodeDetector.getSupportedFormats();
+  const preferred=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"].filter(x=>formats.includes(x));
+  barcodeDetector=new BarcodeDetector({formats:preferred.length?preferred:formats});
+  barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  $("barcodeVideo").srcObject=barcodeStream;await $("barcodeVideo").play();
+  barcodeScanActive=true;$("barcodeCameraStart").disabled=true;$("barcodeCameraStatus").textContent="Camera active · point at a product barcode.";
+  const scan=async()=>{
+   if(!barcodeScanActive)return;
+   try{
+    const codes=await barcodeDetector.detect($("barcodeVideo"));
+    if(codes.length&&codes[0].rawValue){$("barcodeManualInput").value=codes[0].rawValue;stopBarcodeCamera();handleBarcodeValue(codes[0].rawValue);return;}
+   }catch(err){console.warn("Barcode scan frame failed",err);}
+   if(barcodeScanActive)barcodeFrame=requestAnimationFrame(scan);
+  };
+  scan();
+ }catch(err){$("barcodeCameraStatus").textContent="Camera error: "+err.message+" · Check browser permission or use manual input.";}
+}
+function handleBarcodeValue(raw){
+ const value=String(raw||"").trim();
+ if(!value){$("barcodeScanResult").textContent="Enter a barcode first.";return;}
+ const p=products.find(x=>String(x.barcode||"").trim().toLowerCase()===value.toLowerCase());
+ if(p){
+  $("barcodeScanResult").textContent="Found: "+p.name+" · "+Number(p.quantity).toLocaleString()+" "+p.unit;
+  $("barcodeScannerDialog").close();stopBarcodeCamera();openProduct(p);
+ }else{
+  $("barcodeScanResult").textContent="No product uses barcode "+value+". A new product form will open with this barcode prefilled.";
+  $("barcodeScannerDialog").close();stopBarcodeCamera();openProduct();$("barcode").value=value;$("name").focus();
+ }
+}
+$("barcodeScannerOpenBtn").onclick=()=>{$("barcodeManualInput").value="";$("barcodeScanResult").textContent="Ready to scan."; $("barcodeScannerDialog").showModal();};
+$("barcodeScannerClose").onclick=()=>{$("barcodeScannerDialog").close();stopBarcodeCamera();};
+$("barcodeScannerDialog").addEventListener("close",stopBarcodeCamera);
+$("barcodeCameraStart").onclick=startBarcodeCamera;
+$("barcodeManualFind").onclick=()=>handleBarcodeValue($("barcodeManualInput").value);
+$("barcodeManualInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();handleBarcodeValue(e.target.value);}});
+$("barcodeLabelsBtn").onclick=()=>{
+ const eligible=products.filter(p=>String(p.barcode||"").trim());
+ if(!eligible.length){alert("Walang product na may barcode. Maglagay muna ng barcode sa product record o gumamit ng Barcode Scanner para mag-register.");return;}
+ const printWindow=window.open("","_blank","width=1000,height=750");
+ if(!printWindow){alert("Na-block ang print window. Payagan ang pop-ups para sa Orenzo Inventory Pro.");return;}
+ const labels=eligible.map(p=>'<article class="label"><strong>'+esc(p.name)+'</strong><div class="barcode-value">'+esc(p.barcode)+'</div><div class="barcode-text">'+esc(p.barcode)+'</div><small>ORENZO INVENTORY PRO</small></article>').join("");
+ printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Orenzo Barcode Labels</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;padding:8mm;color:#111}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.label{height:34mm;border:1px dashed #aaa;border-radius:3mm;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;break-inside:avoid}.label strong{font-size:10pt;max-height:2.5em;overflow:hidden}.barcode-value{font-family:monospace;font-size:12pt;font-weight:bold;letter-spacing:1px;margin-top:2mm}.barcode-text{font-size:8pt;letter-spacing:1px}.label small{font-size:6pt;letter-spacing:1px;color:#777;margin-top:1mm}@page{size:A4;margin:8mm}@media print{body{padding:0}.label{border:1px dashed #bbb}}</style></head><body><main class="sheet">'+labels+'</main><script>window.onload=()=>window.print();<\/script></body></html>');
+ printWindow.document.close();
+};
+
 render();
 
 const navDock=document.querySelector(".bottom-nav");
