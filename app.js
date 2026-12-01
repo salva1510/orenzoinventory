@@ -927,6 +927,68 @@ $("purchaseOrderForm").onsubmit=async e=>{
  alert("Purchase order "+poNumber+" saved as DRAFT. Inventory quantities were not changed.");
 };
 
+
+ 
+// ENTERPRISE MODULE: expiry batches and FEFO recommendation queue.
+let expiryBatches=[];
+function batchDaysLeft(date){
+ const today=new Date();today.setHours(0,0,0,0);
+ const expiry=new Date(date+"T00:00:00");
+ return Math.ceil((expiry-today)/86400000);
+}
+function batchStatus(days){
+ if(days<0)return ["EXPIRED","expired"];
+ if(days<=7)return ["URGENT · 7 DAYS","urgent"];
+ if(days<=30)return ["EXPIRING SOON","soon"];
+ if(days<=90)return ["UPCOMING","upcoming"];
+ return ["OK","ok"];
+}
+async function loadExpiryBatches(){
+ if(!currentCloudUser)return;
+ $("batchRows").innerHTML='<tr><td colspan="7">Loading batches…</td></tr>';
+ const {data,error}=await cloudClient.from("product_batches").select("*").eq("user_id",currentCloudUser.id).order("expiry_date",{ascending:true,nullsFirst:false}).limit(1000);
+ if(error){$("batchRows").innerHTML='<tr><td colspan="7">Unable to load batches: '+esc(error.message)+'</td></tr>';return;}
+ expiryBatches=data||[];
+ const todayRows=expiryBatches.filter(b=>b.expiry_date);
+ const expired=todayRows.filter(b=>batchDaysLeft(b.expiry_date)<0).length;
+ const soon=todayRows.filter(b=>batchDaysLeft(b.expiry_date)>=0&&batchDaysLeft(b.expiry_date)<=30).length;
+ $("batchExpiredCount").textContent=expired;
+ $("batchSoonCount").textContent=soon;
+ $("batchTotalCount").textContent=expiryBatches.length;
+ const sorted=[...todayRows].sort((x,y)=>String(x.expiry_date).localeCompare(String(y.expiry_date)));
+ $("batchRows").innerHTML=sorted.length?sorted.map((b,i)=>{
+  const p=products.find(x=>String(x.id)===String(b.product_id));
+  const days=batchDaysLeft(b.expiry_date),st=batchStatus(days);
+  return '<tr><td>#'+(i+1)+'</td><td>'+esc(p?.name||b.product_id)+'</td><td>'+esc(b.batch_number||"—")+'</td><td>'+esc(new Date(b.expiry_date+"T00:00:00").toLocaleDateString())+'</td><td>'+days+'</td><td>'+Number(b.quantity).toLocaleString()+' '+esc(b.unit||p?.unit||"")+'</td><td><span class="batch-status '+st[1]+'">'+st[0]+'</span></td></tr>';
+ }).join(""):'<tr><td colspan="7">No expiry batches yet. Add your first batch above.</td></tr>';
+}
+$("expiryIntelOpenBtn").onclick=()=>{
+ if(!currentCloudUser){$("cloudAuthDialog").showModal();return;}
+ $("batchProduct").innerHTML=products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.unit||"")+'</option>').join("");
+ $("batchUnit").value=products[0]?.unit||"";
+ $("expiryIntelDialog").showModal();loadExpiryBatches();
+};
+$("expiryIntelClose").onclick=()=>$("expiryIntelDialog").close();
+$("batchRefreshBtn").onclick=loadExpiryBatches;
+$("batchProduct").onchange=()=>{
+ const p=products.find(x=>String(x.id)===$("batchProduct").value);
+ $("batchUnit").value=p?.unit||"";
+};
+$("batchForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentCloudUser)return;
+ const p=products.find(x=>String(x.id)===$("batchProduct").value);
+ const expiry=$("batchExpiry").value,qty=Number($("batchQty").value);
+ if(!p||!expiry||!Number.isFinite(qty)||qty<=0){alert("Pumili ng product, expiry date, at valid batch quantity.");return;}
+ if(!confirm("Save expiry batch?\nProduct: "+p.name+"\nBatch: "+($("batchNumber").value.trim()||"—")+"\nExpiry: "+expiry+"\nBatch quantity: "+qty+" "+($("batchUnit").value||p.unit)+"\n\nThis will NOT change the main inventory quantity."))return;
+ $("batchSaveBtn").disabled=true;$("batchSaveBtn").textContent="Saving…";
+ const {error}=await cloudClient.from("product_batches").insert({user_id:currentCloudUser.id,product_id:String(p.id),batch_number:$("batchNumber").value.trim()||null,expiry_date:expiry,quantity:qty,unit:$("batchUnit").value.trim()||p.unit||"",notes:$("batchNotes").value.trim()||null});
+ $("batchSaveBtn").disabled=false;$("batchSaveBtn").textContent="Save Expiry Batch";
+ if(error){alert("Hindi na-save ang expiry batch: "+error.message);return;}
+ $("batchForm").reset();$("batchUnit").value=p.unit||"";
+ await loadExpiryBatches();
+ alert("Expiry batch saved. Main stock quantity was not changed.");
+};
+
 render();
 
 const navDock=document.querySelector(".bottom-nav");
