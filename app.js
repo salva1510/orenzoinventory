@@ -20,7 +20,7 @@ const cloudRow=p=>({id:String(p.id),user_id:currentCloudUser.id,name:p.name,cate
 async function loadCloudInventory(user){
  if((user?.email||"").toLowerCase()!==ALLOWED_EMAIL){alert("Access denied. Tanging "+ALLOWED_EMAIL+" lang ang pinapayagang gumamit ng Orenzo Inventory Pro.");rejectUnauthorized();return;}
  unlockApp();
- currentCloudUser=user;$("cloudLoginBtn").hidden=true;$("cloudSignOutBtn").hidden=false;cloudStatus("Loading cloud…");
+ currentCloudUser=user;loadAccountAvatarFromCloud(user);$("cloudLoginBtn").hidden=true;$("cloudSignOutBtn").hidden=false;cloudStatus("Loading cloud…");
  const {data,error}=await cloudClient.from("products").select("*").eq("user_id",user.id).order("created_at",{ascending:true});
  if(error){cloudStatus("Cloud error");alert("Hindi mabasa ang cloud inventory: "+error.message);return;}
  if(data.length){
@@ -634,11 +634,17 @@ $("accountClose").onclick=$("accountDone").onclick=()=> $("accountDialog").close
 $("accountSignOut").onclick=()=>{ $("accountDialog").close(); $("cloudSignOutBtn").click(); };
 
 
-// Account avatar: local profile photo, resized before saving in this browser.
+// Cloud-synced account avatar stored in the signed-in Supabase user's metadata.
+const ACCOUNT_AVATAR_KEY="orenzo_avatar_data_url";
 function setAccountAvatar(dataUrl){
  const img=$("accountAvatarPreview"),fallback=$("accountAvatarFallback");
  if(dataUrl){img.src=dataUrl;img.hidden=false;fallback.hidden=true;}
  else{img.removeAttribute("src");img.hidden=true;fallback.hidden=false;}
+}
+function loadAccountAvatarFromCloud(user=currentCloudUser){
+ const cloudAvatar=user?.user_metadata?.[ACCOUNT_AVATAR_KEY]||"";
+ setAccountAvatar(cloudAvatar);
+ try{if(cloudAvatar)localStorage.setItem("orenzo_account_avatar_v1",cloudAvatar);else localStorage.removeItem("orenzo_account_avatar_v1");}catch(e){}
 }
 try{setAccountAvatar(localStorage.getItem("orenzo_account_avatar_v1")||"");}catch(e){setAccountAvatar("");}
 const avatarInput=$("accountAvatarFile");
@@ -648,19 +654,33 @@ avatarInput.addEventListener("change",()=>{
  const file=avatarInput.files&&avatarInput.files[0];
  if(!file)return;
  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){alert("Pumili ng JPG, PNG, o WEBP na larawan.");avatarInput.value="";return;}
+ if(!currentCloudUser){alert("Mag-login muna para ma-cloud sync ang profile photo.");avatarInput.value="";return;}
  const reader=new FileReader();
  reader.onload=()=>{
   const source=new Image();
-  source.onload=()=>{
-   const canvas=document.createElement("canvas"),size=256;
+  source.onload=async()=>{
+   const canvas=document.createElement("canvas"),size=128;
    canvas.width=size;canvas.height=size;
    const ctx=canvas.getContext("2d");
    const scale=Math.max(size/source.width,size/source.height);
    const w=source.width*scale,h=source.height*scale;
    ctx.drawImage(source,(size-w)/2,(size-h)/2,w,h);
-   const data=canvas.toDataURL("image/jpeg",.84);
-   try{localStorage.setItem("orenzo_account_avatar_v1",data);setAccountAvatar(data);}
-   catch(e){alert("Hindi na-save ang photo. Subukan ang mas maliit na image.");}
+   const data=canvas.toDataURL("image/jpeg",.68);
+   const button=$("accountAvatarChange");
+   button.disabled=true;button.textContent="Syncing…";
+   try{
+    const metadata={...(currentCloudUser.user_metadata||{}),[ACCOUNT_AVATAR_KEY]:data};
+    const {data:result,error}=await cloudClient.auth.updateUser({data:metadata});
+    if(error)throw error;
+    currentCloudUser=result.user||currentCloudUser;
+    setAccountAvatar(data);
+    try{localStorage.setItem("orenzo_account_avatar_v1",data);}catch(e){}
+    button.textContent="Synced ✓";
+    $("accountRole").textContent="Premium account · Cloud connected";
+   }catch(error){
+    alert("Hindi na-cloud sync ang profile photo: "+(error.message||"Unknown error"));
+    button.textContent="Change photo";
+   }finally{button.disabled=false;setTimeout(()=>{button.textContent="Change photo";},1800);}
   };
   source.onerror=()=>alert("Hindi mabuksan ang napiling larawan.");
   source.src=reader.result;
