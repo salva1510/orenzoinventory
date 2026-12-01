@@ -1076,3 +1076,36 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
 .scanner-controls input{width:100%;min-height:44px;border:1px solid #e6dfd3;border-radius:10px;padding:10px 12px}
 #barcodeScanResult{font-size:12px;line-height:1.5;background:#fff9ec;border:1px solid #f0e2c2;border-radius:12px;padding:12px}
 @media(max-width:650px){.scanner-layout{grid-template-columns:1fr}.scanner-camera-wrap,#barcodeVideo{min-height:220px;height:220px}}
+
+
+/* Procurement Center */
+#procurementDialog{width:min(1180px,calc(100% - 28px));max-height:92vh;overflow:auto;padding:0;border:1px solid #e8dfcb;border-radius:22px}
+#procurementDialog .waybill-header{background:linear-gradient(110deg,#171a20,#342b1b);color:#fff}
+#procurementDialog .waybill-heading h2{color:#fff}
+#procurementDialog .waybill-heading p:last-child{color:#d4d0c6}
+#procurementDialog .waybill-content{padding:20px 24px}
+.procurement-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.procurement-card{border:1px solid #eae4d8;border-radius:16px;padding:17px;background:#fff}
+.procurement-card h3{font:800 16px Manrope;margin:0 0 13px;color:#252b35}
+.procurement-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.procurement-form input,.po-form input,.po-form select{width:100%;min-width:0;min-height:40px;padding:9px 11px;border:1px solid #e7e1d6;border-radius:10px;background:#fff;font-size:12px}
+.procurement-form button{grid-column:1/-1}
+.procurement-list{display:flex;flex-direction:column;gap:7px;margin-top:13px;max-height:190px;overflow:auto}
+.procurement-list-item{display:flex;flex-direction:column;gap:3px;padding:10px 11px;background:#fbf9f4;border:1px solid #eee9df;border-radius:10px}
+.procurement-list-item strong{font-size:12px;color:#343944}
+.procurement-list-item span{font-size:10px;color:#898d95;overflow-wrap:anywhere}
+.po-card{margin-top:0}
+.po-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:end;margin:12px 0 18px}
+.po-form label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#786b52}
+.po-form .po-notes{grid-column:span 2}
+.po-total{display:flex;flex-direction:column;gap:4px;padding:9px 12px;background:#fff8e8;border:1px solid #f0dfb9;border-radius:10px}
+.po-total span{font-size:10px;color:#8a7957}
+.po-total strong{font:800 17px Manrope;color:#282d36}
+.po-form>button{min-height:40px}
+#procurementDialog .table-wrap{overflow:auto;max-height:38vh}
+#procurementDialog table{width:100%;min-width:820px;border-collapse:collapse}
+#procurementDialog th{position:sticky;top:0;background:#f7f4ec;color:#776744;font-size:10px;text-align:left;padding:11px}
+#procurementDialog td{padding:11px;border-top:1px solid #eeeae2;font-size:11px}
+.po-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff3d8;color:#956500;font-size:9px;font-weight:800}
+@media(max-width:720px){.procurement-grid{grid-template-columns:1fr}.po-form{grid-template-columns:1fr 1fr}#procurementDialog .waybill-content{padding:13px}}
+@media(max-width:460px){.po-form{grid-template-columns:1fr}.po-form .po-notes{grid-column:auto}.procurement-form{grid-template-columns:1fr}}
