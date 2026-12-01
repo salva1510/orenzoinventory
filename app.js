@@ -632,3 +632,39 @@ if(navDock&&navToggle){
 // Premium account panel controls
 $("accountClose").onclick=$("accountDone").onclick=()=> $("accountDialog").close();
 $("accountSignOut").onclick=()=>{ $("accountDialog").close(); $("cloudSignOutBtn").click(); };
+
+
+// Account avatar: local profile photo, resized before saving in this browser.
+function setAccountAvatar(dataUrl){
+ const img=$("accountAvatarPreview"),fallback=$("accountAvatarFallback");
+ if(dataUrl){img.src=dataUrl;img.hidden=false;fallback.hidden=true;}
+ else{img.removeAttribute("src");img.hidden=true;fallback.hidden=false;}
+}
+try{setAccountAvatar(localStorage.getItem("orenzo_account_avatar_v1")||"");}catch(e){setAccountAvatar("");}
+const avatarInput=$("accountAvatarFile");
+const chooseAvatar=()=>avatarInput.click();
+$("accountAvatarEdit").onclick=$("accountAvatarChange").onclick=chooseAvatar;
+avatarInput.addEventListener("change",()=>{
+ const file=avatarInput.files&&avatarInput.files[0];
+ if(!file)return;
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){alert("Pumili ng JPG, PNG, o WEBP na larawan.");avatarInput.value="";return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const source=new Image();
+  source.onload=()=>{
+   const canvas=document.createElement("canvas"),size=256;
+   canvas.width=size;canvas.height=size;
+   const ctx=canvas.getContext("2d");
+   const scale=Math.max(size/source.width,size/source.height);
+   const w=source.width*scale,h=source.height*scale;
+   ctx.drawImage(source,(size-w)/2,(size-h)/2,w,h);
+   const data=canvas.toDataURL("image/jpeg",.84);
+   try{localStorage.setItem("orenzo_account_avatar_v1",data);setAccountAvatar(data);}
+   catch(e){alert("Hindi na-save ang photo. Subukan ang mas maliit na image.");}
+  };
+  source.onerror=()=>alert("Hindi mabuksan ang napiling larawan.");
+  source.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+ avatarInput.value="";
+});
