@@ -984,3 +984,27 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
  nav.bottom-nav:not(.nav-collapsed){backdrop-filter:blur(18px);background:rgba(255,255,255,.96)!important}
 }
 @media(prefers-reduced-motion:reduce){.stat-card,.btn,.mini-btn{transition:none!important}}
+
+
+/* Premium account profile dialog */
+#accountDialog.account-dialog{width:min(520px,calc(100% - 28px));padding:0;overflow:hidden;border:1px solid #e7ddc7;border-radius:22px}
+#accountDialog .account-dialog-inner{padding:25px;background:linear-gradient(160deg,#fff 0%,#fffdf8 100%)}
+#accountDialog .dialog-head{margin-bottom:18px}
+#accountDialog .dialog-head h2{font:800 23px Manrope;letter-spacing:-.5px}
+#accountDialog .account-profile{display:flex;align-items:center;gap:13px;padding:17px;border:1px solid #eee5d2;border-radius:15px;background:linear-gradient(110deg,#fff9e9,#fff)}
+#accountDialog .account-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#ffe7a3,#c9952e);color:#33250d;font:900 25px Manrope;box-shadow:0 5px 15px #b98b2b30}
+#accountDialog .account-profile-text{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+#accountDialog .account-profile strong{font-size:12px;overflow-wrap:anywhere;color:#252932}
+#accountDialog .account-profile span{font-size:10px;color:#858b95}
+#accountDialog .account-live{display:flex;align-items:center;gap:6px;color:#16845b!important;font-weight:700;white-space:nowrap}
+#accountDialog .account-live i{width:7px;height:7px;border-radius:50%;background:#19a56c;box-shadow:0 0 0 4px #19a56c20}
+#accountDialog .account-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+#accountDialog .account-stats>div{padding:14px;border:1px solid #ece8df;border-radius:13px;background:#fff}
+#accountDialog .account-stats span,#accountDialog .account-info span{display:block;font-size:10px;color:#8a909a;margin-bottom:6px}
+#accountDialog .account-stats strong{font:800 20px Manrope;color:#272b33}
+#accountDialog .account-info{padding:4px 15px;border:1px solid #ece8df;border-radius:13px;background:#fff}
+#accountDialog .account-info>div{padding:12px 0;border-bottom:1px solid #f0eee9}
+#accountDialog .account-info>div:last-child{border-bottom:0}
+#accountDialog .account-info strong{font-size:11px;color:#333943;overflow-wrap:anywhere}
+#accountDialog .account-actions{justify-content:space-between}
+@media(max-width:480px){#accountDialog .account-dialog-inner{padding:17px}#accountDialog .account-profile{padding:12px;gap:9px}#accountDialog .account-live{font-size:9px}}
