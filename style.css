@@ -1008,3 +1008,15 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
 #accountDialog .account-info strong{font-size:11px;color:#333943;overflow-wrap:anywhere}
 #accountDialog .account-actions{justify-content:space-between}
 @media(max-width:480px){#accountDialog .account-dialog-inner{padding:17px}#accountDialog .account-profile{padding:12px;gap:9px}#accountDialog .account-live{font-size:9px}}
+
+
+/* Account photo avatar */
+#accountDialog .account-profile{gap:14px}
+#accountDialog .account-avatar-wrap{position:relative;flex:0 0 64px;width:64px;height:64px}
+#accountDialog .account-avatar{width:64px;height:64px;border-radius:20px;background:linear-gradient(145deg,#fff0c1 0%,#e8bd58 48%,#a87518 100%);color:#38270a;box-shadow:0 8px 22px #b98b2b35,inset 0 1px 0 #fff;overflow:hidden}
+#accountDialog .account-avatar svg{width:37px;height:37px;fill:none;stroke:#62430d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#accountDialog .account-avatar-image{width:64px;height:64px;display:block;object-fit:cover;border-radius:20px;border:2px solid #e3bd62;box-shadow:0 8px 22px #b98b2b35}
+#accountDialog .account-avatar-edit{position:absolute;right:-5px;bottom:-5px;width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#29251d;color:#ffe5a0;font-size:13px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 8px #0003}
+#accountDialog .account-avatar-change{align-self:flex-start;padding:0;border:0;background:none;color:#9a701d;font-size:10px;font-weight:700;cursor:pointer}
+#accountDialog .account-avatar-change:hover{text-decoration:underline}
+#accountDialog .account-profile-text{gap:5px}
