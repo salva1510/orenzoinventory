@@ -846,6 +846,87 @@ $("barcodeLabelsBtn").onclick=()=>{
  printWindow.document.close();
 };
 
+
+
+// ENTERPRISE MODULE: suppliers, warehouse locations, and purchase order drafts.
+let procurementSuppliers=[],procurementWarehouses=[];
+const peso=v=>"₱"+Number(v||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function loadProcurementData(){
+ if(!currentCloudUser)return;
+ $("supplierList").textContent="Loading suppliers…";$("warehouseList").textContent="Loading locations…";
+ const [s,w]=await Promise.all([
+  cloudClient.from("suppliers").select("*").eq("user_id",currentCloudUser.id).eq("is_active",true).order("name"),
+  cloudClient.from("warehouses").select("*").eq("user_id",currentCloudUser.id).eq("is_active",true).order("name")
+ ]);
+ if(s.error){$("supplierList").textContent="Supplier load error: "+s.error.message;return;}
+ if(w.error){$("warehouseList").textContent="Location load error: "+w.error.message;return;}
+ procurementSuppliers=s.data||[];procurementWarehouses=w.data||[];
+ $("supplierList").innerHTML=procurementSuppliers.length?procurementSuppliers.map(x=>'<div class="procurement-list-item"><strong>'+esc(x.name)+'</strong><span>'+esc([x.contact_person,x.phone,x.email].filter(Boolean).join(" · ")||"No contact details")+'</span></div>').join(""):'<p class="muted">No suppliers yet.</p>';
+ $("warehouseList").innerHTML=procurementWarehouses.length?procurementWarehouses.map(x=>'<div class="procurement-list-item"><strong>'+esc(x.name)+(x.is_default?' · Default':'')+'</strong><span>'+esc([x.code,x.address].filter(Boolean).join(" · ")||"No address")+'</span></div>').join(""):'<p class="muted">No locations yet.</p>';
+ $("poSupplier").innerHTML=procurementSuppliers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ $("poWarehouse").innerHTML=procurementWarehouses.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ $("poProduct").innerHTML=products.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.unit||"")+'</option>').join("");
+ if(!procurementSuppliers.length)$("poSupplier").innerHTML='<option value="">Add a supplier first</option>';
+ if(!procurementWarehouses.length)$("poWarehouse").innerHTML='<option value="">Add a location first</option>';
+ if(!products.length)$("poProduct").innerHTML='<option value="">No products available</option>';
+ await loadPurchaseOrders();
+ updatePoTotal();
+}
+async function loadPurchaseOrders(){
+ const {data,error}=await cloudClient.from("purchase_orders").select("id,po_number,order_date,expected_date,status,subtotal,supplier_id,warehouse_id").eq("user_id",currentCloudUser.id).order("created_at",{ascending:false}).limit(50);
+ if(error){$("poRows").innerHTML='<tr><td colspan="8">Purchase orders unavailable: '+esc(error.message)+'</td></tr>';return;}
+ const orders=data||[];
+ const ids=orders.map(x=>x.id);
+ let items=[];
+ if(ids.length){const result=await cloudClient.from("purchase_order_items").select("purchase_order_id,product_name,quantity,unit").eq("user_id",currentCloudUser.id).in("purchase_order_id",ids);if(result.error){$("poRows").innerHTML='<tr><td colspan="8">Order items unavailable: '+esc(result.error.message)+'</td></tr>';return;}items=result.data||[];}
+ $("poRows").innerHTML=orders.length?orders.map(o=>{
+  const supplier=procurementSuppliers.find(x=>x.id===o.supplier_id)?.name||"—",warehouse=procurementWarehouses.find(x=>x.id===o.warehouse_id)?.name||"—",item=items.find(x=>x.purchase_order_id===o.id);
+  return '<tr><td>'+esc(o.po_number)+'</td><td>'+esc(o.order_date||"—")+'</td><td>'+esc(supplier)+'</td><td>'+esc(warehouse)+'</td><td>'+esc(item?.product_name||"—")+'</td><td>'+Number(item?.quantity||0).toLocaleString()+' '+esc(item?.unit||"")+'</td><td>'+peso(o.subtotal)+'</td><td><span class="po-status">'+esc(o.status.toUpperCase())+'</span></td></tr>';
+ }).join(""):'<tr><td colspan="8">No purchase orders created yet.</td></tr>';
+}
+function updatePoTotal(){
+ const qty=Number($("poQty").value)||0,cost=Number($("poCost").value)||0;
+ $("poTotal").textContent=peso(qty*cost);
+}
+$("procurementOpenBtn").onclick=()=>{
+ if(!currentCloudUser){$("cloudAuthDialog").showModal();return;}
+ $("procurementDialog").showModal();loadProcurementData();
+};
+$("procurementClose").onclick=()=>$("procurementDialog").close();
+$("supplierForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentCloudUser)return;
+ const name=$("supplierName").value.trim();
+ const {error}=await cloudClient.from("suppliers").insert({user_id:currentCloudUser.id,name,contact_person:$("supplierContact").value.trim(),phone:$("supplierPhone").value.trim(),email:$("supplierEmail").value.trim(),address:$("supplierAddress").value.trim()});
+ if(error){alert("Hindi na-save ang supplier: "+error.message);return;}
+ $("supplierForm").reset();await loadProcurementData();alert("Supplier added successfully.");
+};
+$("warehouseForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentCloudUser)return;
+ const name=$("warehouseName").value.trim();
+ const {error}=await cloudClient.from("warehouses").insert({user_id:currentCloudUser.id,name,code:$("warehouseCode").value.trim(),address:$("warehouseAddress").value.trim(),is_default:procurementWarehouses.length===0});
+ if(error){alert("Hindi na-save ang location: "+error.message);return;}
+ $("warehouseForm").reset();await loadProcurementData();alert("Warehouse / location added successfully.");
+};
+["poQty","poCost"].forEach(id=>$(id).addEventListener("input",updatePoTotal));
+$("poProduct").onchange=()=>{const p=products.find(x=>String(x.id)===$("poProduct").value);if(p&&p.purchase_cost!=null)$("poCost").value=p.purchase_cost;updatePoTotal();};
+$("purchaseOrderForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentCloudUser)return;
+ const supplier=procurementSuppliers.find(x=>x.id===$("poSupplier").value),warehouse=procurementWarehouses.find(x=>x.id===$("poWarehouse").value),p=products.find(x=>String(x.id)===$("poProduct").value);
+ const qty=Number($("poQty").value),cost=Number($("poCost").value);
+ if(!supplier||!warehouse||!p||!Number.isFinite(qty)||qty<=0||!Number.isFinite(cost)||cost<0){alert("Complete the supplier, location, product, quantity, and cost fields.");return;}
+ const poNumber="PO-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+ const subtotal=qty*cost;
+ if(!confirm("Create this purchase order?\n"+poNumber+"\nSupplier: "+supplier.name+"\nDeliver to: "+warehouse.name+"\nProduct: "+p.name+"\nQuantity: "+qty+" "+p.unit+"\nTotal: "+peso(subtotal)+"\n\nNo stock quantity will change."))return;
+ $("poCreateBtn").disabled=true;$("poCreateBtn").textContent="Saving…";
+ const {data:order,error}=await cloudClient.from("purchase_orders").insert({user_id:currentCloudUser.id,po_number:poNumber,supplier_id:supplier.id,warehouse_id:warehouse.id,status:"draft",order_date:new Date().toISOString().slice(0,10),expected_date:$("poExpected").value||null,subtotal,notes:$("poNotes").value.trim()}).select("id").single();
+ if(error){alert("Purchase order failed: "+error.message);$("poCreateBtn").disabled=false;$("poCreateBtn").textContent="Create Purchase Order";return;}
+ const {error:itemError}=await cloudClient.from("purchase_order_items").insert({user_id:currentCloudUser.id,purchase_order_id:order.id,product_id:String(p.id),product_name:p.name,quantity:qty,unit:p.unit||"",unit_cost:cost,line_total:subtotal});
+ if(itemError){await cloudClient.from("purchase_orders").delete().eq("user_id",currentCloudUser.id).eq("id",order.id);alert("PO item failed: "+itemError.message);$("poCreateBtn").disabled=false;$("poCreateBtn").textContent="Create Purchase Order";return;}
+ $("purchaseOrderForm").reset();$("poQty").value=1;$("poCost").value=0;updatePoTotal();await loadPurchaseOrders();
+ $("poCreateBtn").disabled=false;$("poCreateBtn").textContent="Create Purchase Order";
+ alert("Purchase order "+poNumber+" saved as DRAFT. Inventory quantities were not changed.");
+};
+
 render();
 
 const navDock=document.querySelector(".bottom-nav");
