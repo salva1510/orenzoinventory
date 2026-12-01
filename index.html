@@ -25,6 +25,7 @@
       <button class="btn btn-ghost" id="barcodeScannerOpenBtn" type="button">Barcode Scanner</button>
       <button class="btn btn-ghost" id="barcodeLabelsBtn" type="button">Print Barcode Labels</button>
       <button class="btn btn-ghost" id="historyOpenBtn" type="button">Stock History</button>
+      <button class="btn btn-ghost" id="procurementOpenBtn" type="button">Procurement Center</button>
       <button class="btn btn-ghost" id="backupOpenBtn" type="button">Backup Center</button>
       <button class="btn btn-ghost" id="importBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v4h16v-4"/></svg>Import CSV</button>
       <button class="btn btn-gold" id="addProductBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add Product</button>
@@ -204,6 +205,30 @@
     </div>
   </div>
 </dialog>
+<dialog id="procurementDialog" class="wide-dialog">
+ <div class="waybill-header"><div class="waybill-brand-icon">▤</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · PROCUREMENT</p><h2>Supplier & Warehouse Center</h2><p>Manage supplier contacts, storage locations, and purchase orders.</p></div><button type="button" class="close-btn" id="procurementClose">×</button></div>
+ <div class="waybill-content">
+  <div class="procurement-grid">
+   <section class="procurement-card"><h3>Suppliers</h3><form id="supplierForm" class="procurement-form"><input id="supplierName" required placeholder="Supplier / company name"><input id="supplierContact" placeholder="Contact person"><input id="supplierPhone" placeholder="Phone number"><input id="supplierEmail" type="email" placeholder="Email (optional)"><input id="supplierAddress" placeholder="Address (optional)"><button class="btn btn-gold" type="submit">＋ Add Supplier</button></form><div id="supplierList" class="procurement-list">Loading suppliers…</div></section>
+   <section class="procurement-card"><h3>Warehouses / Locations</h3><form id="warehouseForm" class="procurement-form"><input id="warehouseName" required placeholder="Location name"><input id="warehouseCode" placeholder="Code (optional)"><input id="warehouseAddress" placeholder="Address (optional)"><button class="btn btn-gold" type="submit">＋ Add Location</button></form><div id="warehouseList" class="procurement-list">Loading locations…</div></section>
+  </div>
+  <section class="procurement-card po-card"><div class="panel-head"><div><h3>Purchase Orders</h3><p class="muted">Create purchase order drafts for supplier replenishment.</p></div></div>
+   <form id="purchaseOrderForm" class="po-form">
+    <label>Supplier<select id="poSupplier" required></select></label>
+    <label>Deliver to<select id="poWarehouse" required></select></label>
+    <label>Product<select id="poProduct" required></select></label>
+    <label>Quantity<input id="poQty" type="number" min="0.001" step="0.001" required value="1"></label>
+    <label>Unit cost (₱)<input id="poCost" type="number" min="0" step="0.01" required value="0"></label>
+    <label>Expected date<input id="poExpected" type="date"></label>
+    <label class="po-notes">Notes<input id="poNotes" placeholder="Optional reference / delivery notes"></label>
+    <div class="po-total"><span>Estimated order total</span><strong id="poTotal">₱0.00</strong></div>
+    <button class="btn btn-gold" type="submit" id="poCreateBtn">Create Purchase Order</button>
+   </form>
+   <div class="waybill-table-card"><div class="waybill-table-heading"><strong>Recent purchase orders</strong><span>Latest 50</span></div><div class="table-wrap"><table><thead><tr><th>PO Number</th><th>Date</th><th>Supplier</th><th>Deliver to</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead><tbody id="poRows"><tr><td colspan="8">Loading…</td></tr></tbody></table></div></div>
+  </section>
+  <div class="waybill-note"><span>ⓘ</span><p>Creating a purchase order does not change inventory quantities. Stock will only change through a separate, explicitly confirmed receiving workflow.</p></div>
+ </div>
+</dialog>
 <dialog id="accountDialog" class="account-dialog">
     <div class="account-dialog-inner">
       <div class="dialog-head"><div><p class="eyebrow">ORENZO INVENTORY PRO · PREMIUM</p><h2>My Account</h2></div><button type="button" class="close-btn" id="accountClose" aria-label="Close">×</button></div>
@@ -225,6 +250,6 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="pwa-register.js" defer></script>
-  <script src="app.js?v=barcode-scanner-labels-20261201"></script>
+  <script src="app.js?v=procurement-center-20261201"></script>
 </body>
 </html>
