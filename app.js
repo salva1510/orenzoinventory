@@ -16,7 +16,7 @@ function lockApp(){document.body.classList.add("auth-locked");}
 function unlockApp(){document.body.classList.remove("auth-locked");}
 function rejectUnauthorized(){currentCloudUser=null;lockApp();cloudStatus("Sign in required");cloudClient.auth.signOut();}
 const cloudStatus=(message,connected=false)=>{const el=$("cloudStatus");if(el){el.textContent=message;el.classList.toggle("connected",connected);}};
-const cloudRow=p=>({id:String(p.id),user_id:currentCloudUser.id,name:p.name,category:p.category||"",unit:p.unit||"pcs",quantity:Number(p.quantity)||0,reorder:Number(p.reorder)||0,barcode:p.barcode||"",expiry:p.expiry||null,notes:p.notes||""});
+const cloudRow=p=>({id:String(p.id),user_id:currentCloudUser.id,name:p.name,category:p.category||"",unit:p.unit||"pcs",quantity:Number(p.quantity)||0,reorder:Number(p.reorder)||0,barcode:p.barcode||"",expiry:p.expiry||null,notes:p.notes||"",purchase_cost:p.purchase_cost===""||p.purchase_cost==null?null:Number(p.purchase_cost),selling_price:p.selling_price===""||p.selling_price==null?null:Number(p.selling_price)});
 async function loadCloudInventory(user){
  if((user?.email||"").toLowerCase()!==ALLOWED_EMAIL){alert("Access denied. Tanging "+ALLOWED_EMAIL+" lang ang pinapayagang gumamit ng Orenzo Inventory Pro.");rejectUnauthorized();return;}
  unlockApp();
@@ -24,14 +24,14 @@ async function loadCloudInventory(user){
  const {data,error}=await cloudClient.from("products").select("*").eq("user_id",user.id).order("created_at",{ascending:true});
  if(error){cloudStatus("Cloud error");alert("Hindi mabasa ang cloud inventory: "+error.message);return;}
  if(data.length){
-  products=data.map(r=>({id:r.id,name:r.name,category:r.category,unit:r.unit,quantity:Number(r.quantity),reorder:Number(r.reorder),barcode:r.barcode||"",expiry:r.expiry||"",notes:r.notes||""}));
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();cloudStatus("Cloud connected · "+products.length+" products",true);
+  products=data.map(r=>({id:r.id,name:r.name,category:r.category,unit:r.unit,quantity:Number(r.quantity),reorder:Number(r.reorder),barcode:r.barcode||"",expiry:r.expiry||"",notes:r.notes||"",purchase_cost:r.purchase_cost==null?"":Number(r.purchase_cost),selling_price:r.selling_price==null?"":Number(r.selling_price)}));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();refreshExecutiveAnalytics();cloudStatus("Cloud connected · "+products.length+" products",true);
  }else if(products.length){
   cloudStatus("Migrating local products…");
   const {error:uploadError}=await cloudClient.from("products").upsert(products.map(cloudRow),{onConflict:"user_id,id"});
   if(uploadError){cloudStatus("Sync error");alert("Hindi na-upload ang local inventory: "+uploadError.message);return;}
-  cloudStatus("Cloud connected · "+products.length+" products",true);
- }else cloudStatus("Cloud connected · 0 products",true);
+  cloudStatus("Cloud connected · "+products.length+" products",true);refreshExecutiveAnalytics();
+ }else {cloudStatus("Cloud connected · 0 products",true);refreshExecutiveAnalytics();}
 }
 async function syncCloudInventory(){
  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
@@ -98,7 +98,7 @@ function openProduct(p=null){
  refreshProductCategoryOptions(preferred);
  $("name").value=p?.name||"";$("category").value=preferred;$("barcode").value=p?.barcode||"";
  $("quantity").value=p?.quantity??0;$("reorder").value=p?.reorder??0;$("unit").value=p?.unit||"pcs";
- $("expiry").value=p?.expiry||"";$("notes").value=p?.notes||"";$("productDialog").showModal();
+ $("expiry").value=p?.expiry||"";$("notes").value=p?.notes||"";$("purchaseCost").value=p?.purchase_cost??"";$("sellingPrice").value=p?.selling_price??"";$("productDialog").showModal();
  $("name").focus();
 }
 function openMovement(id,type){
@@ -143,7 +143,7 @@ $("closeMovement").onclick=$("cancelMovement").onclick=()=>$("movementDialog").c
 $("productForm").onsubmit=e=>{
  e.preventDefault();const id=$("productId").value||crypto.randomUUID();
  const selectedCategory=$("category").value;
- const p={id,name:$("name").value.trim(),category:selectedCategory,barcode:$("barcode").value.trim(),quantity:Number($("quantity").value),reorder:Number($("reorder").value),unit:$("unit").value,expiry:$("expiry").value,notes:$("notes").value.trim()};
+ const p={id,name:$("name").value.trim(),category:selectedCategory,barcode:$("barcode").value.trim(),quantity:Number($("quantity").value),reorder:Number($("reorder").value),unit:$("unit").value,expiry:$("expiry").value,notes:$("notes").value.trim(),purchase_cost:$("purchaseCost").value===""?"":Number($("purchaseCost").value),selling_price:$("sellingPrice").value===""?"":Number($("sellingPrice").value)};
  localStorage.setItem(LAST_CATEGORY_KEY,selectedCategory);
  const i=products.findIndex(x=>x.id===id);if(i>=0)products[i]=p;else products.push(p);
  $("productDialog").close();save();
@@ -697,6 +697,91 @@ $("backupExportBtn").onclick=()=>{
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="orenzo-inventory-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
+};
+
+
+
+// ENTERPRISE MODULE: executive inventory valuation and recorded sales.
+const money=value=>"₱"+Number(value||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function refreshExecutiveAnalytics(){
+ const costValue=products.reduce((n,p)=>n+(Number(p.purchase_cost)>0?Number(p.quantity||0)*Number(p.purchase_cost):0),0);
+ const retailValue=products.reduce((n,p)=>n+(Number(p.selling_price)>0?Number(p.quantity||0)*Number(p.selling_price):0),0);
+ const priced=products.filter(p=>Number(p.purchase_cost)>0&&Number(p.selling_price)>=0&&p.selling_price!=="").length;
+ $("inventoryCostValue").textContent=money(costValue);
+ $("inventoryRetailValue").textContent=money(retailValue);
+ $("inventoryPotentialMargin").textContent=money(retailValue-costValue);
+ $("pricedProductCount").textContent=priced.toLocaleString();
+ if(!currentCloudUser){$("analyticsNote").textContent="Mag-login sa cloud para makita ang recorded sales. Maglagay ng purchase cost at selling price para sa inventory valuation.";return;}
+ const {data:orders,error}=await cloudClient.from("sales_orders").select("id,total,sold_at,status").eq("user_id",currentCloudUser.id).eq("status","completed").order("sold_at",{ascending:false}).limit(1000);
+ if(error){$("analyticsNote").textContent="Sales data unavailable: "+error.message;return;}
+ const orderRows=orders||[],ids=orderRows.map(o=>o.id);
+ let items=[];
+ if(ids.length){
+  const {data,error:itemError}=await cloudClient.from("sales_order_items").select("order_id,quantity,unit_cost,unit_price,line_total").eq("user_id",currentCloudUser.id).in("order_id",ids);
+  if(itemError){$("analyticsNote").textContent="Sales item data unavailable: "+itemError.message;return;}
+  items=itemError?[]:(data||[]);
+ }
+ const revenue=orderRows.reduce((n,o)=>n+Number(o.total||0),0);
+ const profit=items.reduce((n,x)=>n+(Number(x.line_total||0)-Number(x.quantity||0)*Number(x.unit_cost||0)),0);
+ const todayKey=new Date().toLocaleDateString("en-CA");
+ const todayOrders=orderRows.filter(o=>new Date(o.sold_at).toLocaleDateString("en-CA")===todayKey);
+ $("salesRevenue").textContent=money(revenue);
+ $("salesProfit").textContent=money(profit);
+ $("salesCount").textContent=orderRows.length+" transactions loaded";
+ $("salesToday").textContent=money(todayOrders.reduce((n,o)=>n+Number(o.total||0),0));
+ $("salesTodayCount").textContent=todayOrders.length+" transactions today";
+ $("analyticsNote").textContent="Inventory valuation uses only entered product prices. Sales analytics use saved completed transactions (latest 1,000). No historical sales are estimated.";
+}
+function updateSalePreview(){
+ const p=products.find(x=>String(x.id)===$("saleProduct").value);
+ const qty=Math.max(0,Number($("saleQty").value)||0),price=Math.max(0,Number($("salePrice").value)||0),cost=Math.max(0,Number($("saleCost").value)||0);
+ $("saleTotalPreview").textContent=money(qty*price);
+ $("saleProfitPreview").textContent=money(qty*(price-cost));
+ $("saleStockPreview").textContent=p?"Available stock: "+Number(p.quantity).toLocaleString()+" "+p.unit:"No product selected";
+}
+function openRecordSale(){
+ if(!currentCloudUser){alert("Mag-login muna sa cloud para makapag-record ng sale.");return;}
+ const available=products.filter(p=>Number(p.quantity)>0);
+ $("saleProduct").innerHTML=available.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+Number(p.quantity).toLocaleString()+' '+esc(p.unit)+'</option>').join("");
+ if(!available.length){alert("Walang product na may available stock.");return;}
+ const p=available[0];
+ $("saleQty").value=1;$("salePrice").value=p.selling_price??"";
+ $("saleCost").value=p.purchase_cost??"";
+ $("saleReference").value="";
+ updateSalePreview();$("recordSaleDialog").showModal();
+}
+$("recordSaleOpenBtn").onclick=openRecordSale;
+$("recordSaleClose").onclick=$("recordSaleCancel").onclick=()=>$("recordSaleDialog").close();
+$("saleProduct").onchange=()=>{const p=products.find(x=>String(x.id)===$("saleProduct").value);if(p){$("salePrice").value=p.selling_price??"";$("saleCost").value=p.purchase_cost??"";}updateSalePreview();};
+["saleQty","salePrice","saleCost"].forEach(id=>$(id).addEventListener("input",updateSalePreview));
+$("analyticsRefreshBtn").onclick=refreshExecutiveAnalytics;
+$("recordSaleForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!currentCloudUser){alert("Cloud login required.");return;}
+ const p=products.find(x=>String(x.id)===$("saleProduct").value);
+ const qty=Number($("saleQty").value),price=Number($("salePrice").value),cost=Number($("saleCost").value);
+ if(!p||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0||!Number.isFinite(cost)||cost<0){alert("Check product, quantity, selling price and purchase cost.");return;}
+ if(qty>Number(p.quantity)){alert("Insufficient stock. Available: "+p.quantity+" "+p.unit);return;}
+ if(!confirm("Confirm sale?\nProduct: "+p.name+"\nQuantity: "+qty+" "+p.unit+"\nTotal: "+money(qty*price)+"\nEstimated gross profit: "+money(qty*(price-cost))+"\n\nThis will deduct stock and save a sales record."))return;
+ const previous=Number(p.quantity)||0,subtotal=qty*price,reference=$("saleReference").value.trim();
+ $("recordSaleSubmit").disabled=true;$("recordSaleSubmit").textContent="Saving sale…";
+ const {data:order,error:orderError}=await cloudClient.from("sales_orders").insert({user_id:currentCloudUser.id,order_number:reference||null,status:"completed",subtotal,discount:0,total:subtotal,notes:reference,sold_at:new Date().toISOString(),created_by:currentCloudUser.id}).select("id").single();
+ if(orderError){alert("Hindi na-save ang sale: "+orderError.message);$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";return;}
+ const {error:itemError}=await cloudClient.from("sales_order_items").insert({user_id:currentCloudUser.id,order_id:order.id,product_id:String(p.id),product_name:p.name,quantity:qty,unit:p.unit,unit_cost:cost,unit_price:price,line_total:subtotal});
+ if(itemError){await cloudClient.from("sales_orders").delete().eq("user_id",currentCloudUser.id).eq("id",order.id);alert("Hindi na-save ang sale item: "+itemError.message);$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";return;}
+ p.quantity=previous-qty;
+ const ok=await syncCloudInventory();
+ if(!ok){
+  p.quantity=previous;localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
+  await cloudClient.from("sales_order_items").delete().eq("user_id",currentCloudUser.id).eq("order_id",order.id);
+  await cloudClient.from("sales_orders").delete().eq("user_id",currentCloudUser.id).eq("id",order.id);
+  alert("Stock sync failed. Sale record was rolled back; inventory quantity restored.");
+  $("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";return;
+ }
+ await recordStockMovements([{product_id:p.id,product_name:p.name,movement_type:"stock_out",quantity:qty,previous_quantity:previous,new_quantity:p.quantity,unit:p.unit,reference:reference||("Sale "+order.id.slice(0,8)),notes:"Recorded sale"}]);
+ $("recordSaleDialog").close();$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";
+ await refreshExecutiveAnalytics();
+ alert("Sale recorded and inventory updated successfully.");
 };
 
 render();
