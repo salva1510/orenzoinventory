@@ -750,6 +750,17 @@ function openRecordSale(){
  $("saleReference").value="";
  updateSalePreview();$("recordSaleDialog").showModal();
 }
+function setWorkspaceTab(tab){
+ const sales=tab==="sales";
+ $("productsTabPanel").hidden=sales;
+ $("salesTabPanel").hidden=!sales;
+ $("productsTabBtn").classList.toggle("active",!sales);
+ $("salesTabBtn").classList.toggle("active",sales);
+ $("productsTabBtn").setAttribute("aria-selected",String(!sales));
+ $("salesTabBtn").setAttribute("aria-selected",String(sales));
+}
+$("productsTabBtn").onclick=()=>setWorkspaceTab("products");
+$("salesTabBtn").onclick=()=>setWorkspaceTab("sales");
 $("recordSaleOpenBtn").onclick=openRecordSale;
 $("recordSaleClose").onclick=$("recordSaleCancel").onclick=()=>$("recordSaleDialog").close();
 $("saleProduct").onchange=()=>{const p=products.find(x=>String(x.id)===$("saleProduct").value);if(p){$("salePrice").value=p.selling_price??"";$("saleCost").value=p.purchase_cost??"";}updateSalePreview();};
