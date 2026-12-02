@@ -41,6 +41,12 @@
       <button class="btn btn-outline" id="exportBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-4-4 4 4 4-4"/><path d="M4 18v2h16v-2"/></svg>Export Excel</button>
     </section>
 
+    <nav class="workspace-tabs" role="tablist" aria-label="Inventory workspace">
+      <button class="workspace-tab active" id="productsTabBtn" type="button" role="tab" aria-selected="true" aria-controls="productsTabPanel">▦ Products</button>
+      <button class="workspace-tab" id="salesTabBtn" type="button" role="tab" aria-selected="false" aria-controls="salesTabPanel">₱ Sales</button>
+    </nav>
+
+    <div class="app-tab-panel" id="productsTabPanel" role="tabpanel" aria-labelledby="productsTabBtn">
     <section class="stats">
       <article class="stat-card"><span>Total Products</span><strong id="totalProducts">0</strong><small>Unique product records</small></article>
       <article class="stat-card"><span>Total Stock Units</span><strong id="totalUnits">0</strong><small>Combined on-hand quantity</small></article>
@@ -48,21 +54,6 @@
       <article class="stat-card danger"><span>Expired Items</span><strong id="expiredCount">0</strong><small>Past expiry date</small></article>
     </section>
 
-    <section class="panel analytics-panel">
-      <div class="panel-head"><div><p class="eyebrow">BUSINESS INTELLIGENCE</p><h2>Executive Analytics</h2><p class="muted">Inventory valuation and recorded sales performance.</p></div><div class="analytics-actions"><button class="btn btn-outline" id="analyticsRefreshBtn" type="button">Refresh analytics</button><button class="btn btn-gold" id="recordSaleOpenBtn" type="button">＋ Record Sale</button></div></div>
-      <div class="analytics-grid">
-        <article class="analytics-card"><span>Inventory Cost Value</span><strong id="inventoryCostValue">₱0.00</strong><small>Based on entered purchase costs</small></article>
-        <article class="analytics-card"><span>Potential Retail Value</span><strong id="inventoryRetailValue">₱0.00</strong><small>Based on entered selling prices</small></article>
-        <article class="analytics-card"><span>Potential Gross Margin</span><strong id="inventoryPotentialMargin">₱0.00</strong><small>Retail value less cost value</small></article>
-        <article class="analytics-card"><span>Products With Pricing</span><strong id="pricedProductCount">0</strong><small>Products with both prices entered</small></article>
-      </div>
-      <div class="analytics-sales">
-        <div><span>Recorded Sales</span><strong id="salesRevenue">₱0.00</strong><small id="salesCount">0 transactions</small></div>
-        <div><span>Recorded Gross Profit</span><strong id="salesProfit">₱0.00</strong><small>From saved sales line items</small></div>
-        <div><span>Sales Today</span><strong id="salesToday">₱0.00</strong><small id="salesTodayCount">0 transactions today</small></div>
-      </div>
-      <p class="analytics-footnote" id="analyticsNote">Add purchase costs and selling prices to products to unlock valuation. Sales figures include only transactions recorded in Orenzo.</p>
-    </section>
 
     <section class="alert-strip" id="alertStrip" hidden>
       <span class="alert-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span><div><strong>Stock attention required</strong><p id="alertText"></p></div>
@@ -88,6 +79,24 @@
         <div class="empty" id="emptyState"><div class="empty-icon">▤</div><strong>No products yet</strong><p>Add your first product or import a CSV stock list.</p><button class="btn btn-gold" id="emptyAddBtn">＋ Add Product</button></div>
       </div>
     </section>
+    </div>
+    <div class="app-tab-panel" id="salesTabPanel" role="tabpanel" aria-labelledby="salesTabBtn" hidden>
+    <section class="panel analytics-panel">
+      <div class="panel-head"><div><p class="eyebrow">BUSINESS INTELLIGENCE</p><h2>Executive Analytics</h2><p class="muted">Inventory valuation and recorded sales performance.</p></div><div class="analytics-actions"><button class="btn btn-outline" id="analyticsRefreshBtn" type="button">Refresh analytics</button><button class="btn btn-gold" id="recordSaleOpenBtn" type="button">＋ Record Sale</button></div></div>
+      <div class="analytics-grid">
+        <article class="analytics-card"><span>Inventory Cost Value</span><strong id="inventoryCostValue">₱0.00</strong><small>Based on entered purchase costs</small></article>
+        <article class="analytics-card"><span>Potential Retail Value</span><strong id="inventoryRetailValue">₱0.00</strong><small>Based on entered selling prices</small></article>
+        <article class="analytics-card"><span>Potential Gross Margin</span><strong id="inventoryPotentialMargin">₱0.00</strong><small>Retail value less cost value</small></article>
+        <article class="analytics-card"><span>Products With Pricing</span><strong id="pricedProductCount">0</strong><small>Products with both prices entered</small></article>
+      </div>
+      <div class="analytics-sales">
+        <div><span>Recorded Sales</span><strong id="salesRevenue">₱0.00</strong><small id="salesCount">0 transactions</small></div>
+        <div><span>Recorded Gross Profit</span><strong id="salesProfit">₱0.00</strong><small>From saved sales line items</small></div>
+        <div><span>Sales Today</span><strong id="salesToday">₱0.00</strong><small id="salesTodayCount">0 transactions today</small></div>
+      </div>
+      <p class="analytics-footnote" id="analyticsNote">Add purchase costs and selling prices to products to unlock valuation. Sales figures include only transactions recorded in Orenzo.</p>
+    </section>
+    </div>
     <p class="footnote">ORENZO INVENTORY PRO · PREMIUM EDITION · BUILT FOR SMARTER STOCK CONTROL</p>
   </main>
 
