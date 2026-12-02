@@ -25,6 +25,7 @@
       <button class="btn btn-ghost" id="barcodeScannerOpenBtn" type="button">Barcode Scanner</button>
       <button class="btn btn-ghost" id="barcodeLabelsBtn" type="button">Print Barcode Labels</button>
       <button class="btn btn-ghost" id="historyOpenBtn" type="button">Stock History</button>
+      <button class="btn btn-ghost" id="stockCountOpenBtn" type="button">Stock Count & Reconciliation</button>
       <button class="btn btn-ghost" id="procurementOpenBtn" type="button">Procurement Center</button>
       <button class="btn btn-ghost" id="expiryIntelOpenBtn" type="button">Expiry Intelligence</button>
       <button class="btn btn-ghost" id="backupOpenBtn" type="button">Backup Center</button>
@@ -188,6 +189,18 @@
       <div class="waybill-note" id="waybillNote"><span>ⓘ</span><p>Hindi gagalawin ang inventory hangga't hindi pinipindot ang Apply Stock Out.</p></div>
     </div>
     <div class="waybill-footer"><span>Review carefully before applying stock deductions.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="waybillCancel">Cancel</button><button type="button" class="btn btn-gold" id="waybillApply" disabled>Apply Stock Out</button></div></div>
+  </dialog>
+  <dialog id="stockCountDialog" class="wide-dialog stock-count-dialog">
+    <div class="waybill-header"><div class="waybill-brand-icon">✓</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · STOCK CONTROL</p><h2>Stock Count & Reconciliation</h2><p>Enter the physical quantity counted. Review variances before applying adjustments.</p></div><button type="button" class="close-btn" id="stockCountClose" aria-label="Close">×</button></div>
+    <div class="waybill-content">
+      <div class="stock-count-toolbar">
+        <label class="stock-count-search">Find product<input id="stockCountSearch" type="search" placeholder="Search product, category, or unit…"></label>
+        <div class="stock-count-metrics"><div><span>Products counted</span><strong id="stockCountTouched">0 / 0</strong></div><div><span>Discrepancies</span><strong id="stockCountVariance">0</strong></div><div><span>Net variance</span><strong id="stockCountNet">0</strong></div></div>
+      </div>
+      <div class="waybill-table-card stock-count-table-card"><div class="table-wrap"><table><thead><tr><th>Product</th><th>Unit</th><th>System Qty</th><th>Physical Count</th><th>Variance</th></tr></thead><tbody id="stockCountRows"></tbody></table></div></div>
+      <div class="waybill-note"><span>ⓘ</span><p>Counts are only a preview until you press Apply Reconciliation. Unchanged products are not updated. Every applied variance is recorded in Stock Movement History.</p></div>
+    </div>
+    <div class="waybill-footer"><span id="stockCountFooter">No stock changes have been applied.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="stockCountExportBtn">Export Count Report</button><button type="button" class="btn btn-outline" id="stockCountCancel">Cancel</button><button type="button" class="btn btn-gold" id="stockCountApply" disabled>Apply Reconciliation</button></div></div>
   </dialog>
   <dialog id="historyDialog" class="wide-dialog">
     <div class="waybill-header"><div class="waybill-brand-icon">↕</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · AUDIT</p><h2>Stock Movement History</h2><p id="historySummary">Recent stock movements</p></div><button type="button" class="close-btn" id="historyClose">×</button></div>

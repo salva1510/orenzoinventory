@@ -1135,3 +1135,91 @@ avatarInput.addEventListener("change",()=>{
  reader.readAsDataURL(file);
  avatarInput.value="";
 });
+
+
+// ORENZO SMART STOCK COUNT RECONCILIATION — preview first, apply only confirmed variances.
+let stockCountSnapshot = [];
+function stockCountRows(){
+ const q=String($("stockCountSearch").value||"").trim().toLowerCase();
+ return stockCountSnapshot.filter(row=>[row.name,row.category,row.unit].some(v=>String(v||"").toLowerCase().includes(q)));
+}
+function stockCountRead(){
+ return stockCountSnapshot.map(row=>{
+  const input=document.querySelector('[data-stock-count="'+CSS.escape(String(row.id))+'"]');
+  const raw=input?input.value:String(row.system);
+  const counted=raw===""?null:Number(raw);
+  return {...row,counted,variance:counted===null?null:counted-row.system};
+ });
+}
+function stockCountUpdateSummary(){
+ const rows=stockCountRead();
+ const entered=rows.filter(r=>r.counted!==null&&Number.isFinite(r.counted));
+ const changed=entered.filter(r=>r.variance!==0);
+ const net=changed.reduce((sum,r)=>sum+r.variance,0);
+ $("stockCountTouched").textContent=entered.length+" / "+stockCountSnapshot.length;
+ $("stockCountVariance").textContent=changed.length.toLocaleString();
+ $("stockCountNet").textContent=(net>0?"+":"")+net.toLocaleString();
+ $("stockCountApply").disabled=!changed.length||!currentCloudUser;
+ $("stockCountFooter").textContent=changed.length
+  ? changed.length+" product(s) have count variances · "+Math.abs(changed.reduce((sum,r)=>sum+Math.abs(r.variance),0)).toLocaleString()+" total units difference"
+  : "No stock changes have been applied.";
+ document.querySelectorAll("[data-stock-count]").forEach(input=>{
+  const row=rows.find(r=>String(r.id)===String(input.dataset.stockCount));
+  const cell=input.closest("tr")?.querySelector("[data-variance]");
+  if(cell&&row){
+   cell.textContent=row.counted===null?"—":(row.variance>0?"+" :"")+row.variance.toLocaleString();
+   cell.className=row.variance>0?"variance-positive":row.variance<0?"variance-negative":"variance-neutral";
+  }
+ });
+}
+function stockCountRender(){
+ const rows=stockCountRows();
+ $("stockCountRows").innerHTML=rows.length?rows.map(row=>'<tr><td><strong>'+esc(row.name)+'</strong><small class="stock-count-category">'+esc(row.category||"Uncategorized")+'</small></td><td>'+esc(row.unit||"")+'</td><td>'+Number(row.system).toLocaleString()+'</td><td><input class="stock-count-input" type="number" min="0" step="1" inputmode="numeric" data-stock-count="'+esc(row.id)+'" value="'+Number(row.system)+'" aria-label="Physical count for '+esc(row.name)+'"></td><td data-variance class="variance-neutral">0</td></tr>').join(""):'<tr><td colspan="5">No matching products.</td></tr>';
+ $("stockCountRows").querySelectorAll("[data-stock-count]").forEach(input=>input.addEventListener("input",stockCountUpdateSummary));
+ stockCountUpdateSummary();
+}
+function stockCountOpen(){
+ if(!currentCloudUser){alert("Mag-login muna sa cloud bago mag-apply ng stock reconciliation.");return;}
+ stockCountSnapshot=products.map(p=>({id:p.id,name:p.name,category:p.category,unit:p.unit,system:Number(p.quantity)||0}));
+ $("stockCountSearch").value="";
+ stockCountRender();
+ $("stockCountDialog").showModal();
+}
+$("stockCountOpenBtn").onclick=stockCountOpen;
+$("stockCountClose").onclick=$("stockCountCancel").onclick=()=>$("stockCountDialog").close();
+$("stockCountSearch").addEventListener("input",stockCountRender);
+$("stockCountExportBtn").onclick=()=>{
+ const rows=stockCountRead();
+ const csv=[["Product ID","Product","Category","Unit","System Quantity","Physical Count","Variance"],
+  ...rows.map(r=>[r.id,r.name,r.category,r.unit,r.system,r.counted===null?"":r.counted,r.counted===null?"":r.variance])];
+ const content=csv.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\\uFEFF",content],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="orenzo-stock-count-"+new Date().toISOString().slice(0,10)+".csv";
+ document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+};
+$("stockCountApply").onclick=async()=>{
+ if(!currentCloudUser){alert("Cloud login required.");return;}
+ const rows=stockCountRead().filter(r=>r.counted!==null&&Number.isFinite(r.counted));
+ if(rows.some(r=>r.counted<0||!Number.isInteger(r.counted))){alert("Physical counts must be whole numbers of zero or greater.");return;}
+ const changed=rows.filter(r=>r.variance!==0);
+ if(!changed.length){alert("Walang stock variance na kailangang i-apply.");return;}
+ const totalDiff=changed.reduce((sum,r)=>sum+Math.abs(r.variance),0);
+ const ref="COUNT-"+new Date().toISOString().replace(/[-:T.Z]/g,"").slice(0,14);
+ if(!confirm("Apply stock count reconciliation?\n\nProducts to adjust: "+changed.length+"\nTotal units difference: "+totalDiff+"\n\nOnly products with variances will be updated. This action will be recorded in Stock History."))return;
+ const before=changed.map(r=>({id:r.id,quantity:products.find(p=>String(p.id)===String(r.id))?.quantity}));
+ changed.forEach(r=>{const p=products.find(x=>String(x.id)===String(r.id));if(p)p.quantity=r.counted;});
+ $("stockCountApply").disabled=true;$("stockCountApply").textContent="Saving…";
+ const ok=await syncCloudInventory();
+ if(!ok){
+  before.forEach(b=>{const p=products.find(x=>String(x.id)===String(b.id));if(p)p.quantity=b.quantity;});
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
+  $("stockCountApply").disabled=false;$("stockCountApply").textContent="Apply Reconciliation";return;
+ }
+ const audit=changed.map(r=>({product_id:r.id,product_name:r.name,movement_type:"stock_adjustment",quantity:Math.abs(r.variance),previous_quantity:r.system,new_quantity:r.counted,unit:r.unit,reference:ref,notes:"Physical stock count reconciliation"}));
+ const auditOk=await recordStockMovements(audit);
+ $("stockCountApply").textContent="Apply Reconciliation";
+ $("stockCountDialog").close();
+ alert("Stock reconciliation saved. "+changed.length+" product(s) adjusted; "+totalDiff+" total units difference."+(!auditOk?"\nNote: stock was saved, but one or more audit records could not be written.":""));
+ await loadStockHistory();
+};
