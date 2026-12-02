@@ -1432,3 +1432,127 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .stock-count-dialog .waybill-footer .dialog-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
  .stock-count-dialog .waybill-footer .dialog-actions .btn:last-child{grid-column:1/-1}
 }
+
+
+/* ORENZO INVENTORY PRO — PREMIUM BUTTON SYSTEM */
+:root{
+  --orenzo-gold-1:#f8df9a;
+  --orenzo-gold-2:#e9bd58;
+  --orenzo-gold-3:#b77a19;
+  --orenzo-ink:#20232b;
+  --orenzo-button-shadow:0 5px 14px rgba(28,24,17,.13),inset 0 1px 0 rgba(255,255,255,.16);
+  --orenzo-button-ring:rgba(226,181,78,.34);
+}
+button,.btn,.mini-btn,.workspace-tab{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:40px;
+  padding:10px 15px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:12px;
+  font:700 12px/1.25 'DM Sans',sans-serif;
+  letter-spacing:.005em;
+  text-align:center;
+  text-decoration:none;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease;
+}
+button .ui-icon,.btn .ui-icon,.mini-btn .ui-icon{width:16px;height:16px;flex:0 0 auto}
+button:not(:disabled):not([disabled]):hover,.btn:not(:disabled):hover,.mini-btn:not(:disabled):hover,.workspace-tab:not(:disabled):hover{
+  transform:translateY(-1px);
+  filter:brightness(1.045);
+  box-shadow:var(--orenzo-button-shadow);
+}
+button:not(:disabled):not([disabled]):active,.btn:not(:disabled):active,.mini-btn:not(:disabled):active,.workspace-tab:not(:disabled):active{
+  transform:translateY(0) scale(.985);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.13);
+}
+button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.workspace-tab:focus-visible{
+  outline:3px solid var(--orenzo-button-ring);
+  outline-offset:2px;
+  z-index:1;
+}
+button:disabled,button[disabled],.btn:disabled,.mini-btn:disabled{
+  opacity:.48;
+  cursor:not-allowed;
+  filter:grayscale(.2);
+  transform:none;
+  box-shadow:none;
+}
+.btn,.mini-btn{box-shadow:0 2px 6px rgba(31,27,19,.07)}
+.btn-gold,.btn-primary,#addProductBtn{
+  color:#30230c!important;
+  background:linear-gradient(135deg,var(--orenzo-gold-1) 0%,var(--orenzo-gold-2) 54%,#d99b32 100%)!important;
+  border:1px solid #d4a13e!important;
+  box-shadow:0 5px 14px rgba(184,128,34,.22),inset 0 1px 0 rgba(255,255,255,.62)!important;
+  font-weight:800;
+}
+.btn-gold:hover,.btn-primary:hover,#addProductBtn:hover{
+  background:linear-gradient(135deg,#ffebae 0%,#efc96d 55%,#e5aa45 100%)!important;
+  box-shadow:0 8px 20px rgba(184,128,34,.28),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+.btn-ghost,.btn-outline{
+  color:#f5f0e5!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045))!important;
+  border:1px solid rgba(229,202,145,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 9px rgba(0,0,0,.12)!important;
+  backdrop-filter:blur(8px);
+}
+.btn-ghost:hover,.btn-outline:hover{
+  color:#ffe5a3!important;
+  background:linear-gradient(145deg,rgba(229,189,91,.2),rgba(255,255,255,.07))!important;
+  border-color:rgba(235,195,103,.55)!important;
+}
+.btn-danger,.btn-delete{
+  color:#fff!important;
+  background:linear-gradient(135deg,#c9584b,#a9342d)!important;
+  border:1px solid #a94339!important;
+  box-shadow:0 4px 10px rgba(157,47,39,.18)!important;
+}
+.btn-success{
+  color:#fff!important;
+  background:linear-gradient(135deg,#269768,#16734e)!important;
+  border:1px solid #16734e!important;
+}
+.mini-btn{
+  min-height:32px;
+  padding:7px 10px;
+  border-radius:9px;
+  font-size:11px;
+}
+.workspace-tab{
+  min-height:42px;
+  border:1px solid #e8dfce;
+  border-radius:11px;
+  color:#675a43;
+  background:linear-gradient(180deg,#fffefa,#f5f0e5);
+  box-shadow:0 2px 6px rgba(45,36,19,.05);
+}
+.workspace-tab.active,.workspace-tab[aria-selected="true"]{
+  color:#35270f;
+  background:linear-gradient(135deg,#f8dfa0,#e5b84f);
+  border-color:#d5a13b;
+  box-shadow:0 4px 12px rgba(183,127,31,.18),inset 0 1px 0 rgba(255,255,255,.65);
+  font-weight:800;
+}
+.dialog-actions button,.waybill-footer button,.stock-count-dialog button{
+  min-height:40px;
+  border-radius:11px;
+}
+.table-wrap .mini-btn,.stock-count-dialog .mini-btn{
+  min-height:32px;
+  padding:7px 10px;
+}
+@media(max-width:760px){
+  button,.btn,.workspace-tab{min-height:40px}
+  .top-actions .btn{min-height:42px;border-radius:11px}
+  .mini-btn{min-height:34px;padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+  button,.btn,.mini-btn,.workspace-tab{transition:none}
+}
