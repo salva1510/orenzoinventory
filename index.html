@@ -94,6 +94,18 @@
         <div><span>Recorded Gross Profit</span><strong id="salesProfit">₱0.00</strong><small>From saved sales line items</small></div>
         <div><span>Sales Today</span><strong id="salesToday">₱0.00</strong><small id="salesTodayCount">0 transactions today</small></div>
       </div>
+      <section class="sales-history-card">
+        <div class="sales-history-head"><div><p class="eyebrow">TRANSACTION RECORDS</p><h3>Sales History</h3><p class="muted">Review saved transactions. This view does not edit sales or stock.</p></div><div class="sales-history-actions"><button class="btn btn-outline" id="salesHistoryRefreshBtn" type="button">↻ Refresh</button><button class="btn btn-gold" id="salesHistoryExportBtn" type="button">Export CSV</button></div></div>
+        <div class="sales-history-filters">
+          <label>From<input id="salesDateFrom" type="date"></label>
+          <label>To<input id="salesDateTo" type="date"></label>
+          <label>Status<select id="salesStatusFilter"><option value="all">All statuses</option><option value="completed">Completed</option><option value="draft">Draft</option><option value="voided">Voided</option><option value="refunded">Refunded</option></select></label>
+          <label class="sales-search-label">Search<input id="salesHistorySearch" type="search" placeholder="Order number or product…"></label>
+        </div>
+        <div class="sales-history-summary"><span id="salesHistoryCount">0 transactions</span><strong id="salesHistoryTotal">₱0.00</strong></div>
+        <div class="table-wrap sales-history-table-wrap"><table><thead><tr><th>Date / Time</th><th>Reference</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="salesHistoryRows"><tr><td colspan="5">Login to load sales history.</td></tr></tbody></table></div>
+        <p class="analytics-footnote" id="salesHistoryNote">Showing saved sales records only. No transactions are created, changed, or deleted here.</p>
+      </section>
       <p class="analytics-footnote" id="analyticsNote">Add purchase costs and selling prices to products to unlock valuation. Sales figures include only transactions recorded in Orenzo.</p>
     </section>
     </div>
