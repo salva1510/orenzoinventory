@@ -1137,3 +1137,13 @@ nav.bottom-nav>.bottom-nav-item.active{background:linear-gradient(135deg,#fff8e6
 .batch-status.ok{background:#e8f7ef;color:#18764c}
 @media(max-width:720px){#expiryIntelDialog .waybill-content{padding:13px}.batch-form{grid-template-columns:1fr 1fr}}
 @media(max-width:460px){.batch-form{grid-template-columns:1fr}.expiry-kpis{gap:7px}.expiry-kpis>div{padding:10px}.expiry-kpis strong{font-size:20px}}
+
+
+/* Clean Products / Sales workspace tabs */
+.workspace-tabs{display:flex;gap:8px;padding:6px;margin:18px 0 20px;background:#f5f2eb;border:1px solid #ebe5d9;border-radius:14px;width:max-content;max-width:100%}
+.workspace-tab{border:0;background:transparent;color:#777365;padding:11px 20px;border-radius:10px;font:700 12px Manrope,Arial,sans-serif;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.workspace-tab.active{background:#24221d;color:#f7d98c;box-shadow:0 3px 10px #17171718}
+.workspace-tab:focus-visible{outline:2px solid #bd9136;outline-offset:2px}
+.app-tab-panel[hidden]{display:none!important}
+#salesTabPanel .analytics-panel{margin-top:0}
+@media(max-width:560px){.workspace-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.workspace-tab{padding:12px 8px}}
