@@ -790,7 +790,7 @@ $("salesHistoryExportBtn").onclick=()=>{
   salesHistoryItems.filter(x=>x.order_id===o.id).map(x=>x.product_name+" x "+x.quantity+" "+(x.unit||"")).join("; "),
   Number(o.total||0),o.status||""
  ])].map(row=>row.map(quote).join(",")).join("\r\n");
- const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="orenzo-sales-history-"+new Date().toISOString().slice(0,10)+".csv";link.click();URL.revokeObjectURL(url);
 };
