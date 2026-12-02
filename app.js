@@ -1145,9 +1145,7 @@ function stockCountRows(){
 }
 function stockCountRead(){
  return stockCountSnapshot.map(row=>{
-  const input=document.querySelector('[data-stock-count="'+CSS.escape(String(row.id))+'"]');
-  const raw=input?input.value:String(row.system);
-  const counted=raw===""?null:Number(raw);
+  const counted=row.count===undefined?row.system:row.count;
   return {...row,counted,variance:counted===null?null:counted-row.system};
  });
 }
@@ -1174,8 +1172,8 @@ function stockCountUpdateSummary(){
 }
 function stockCountRender(){
  const rows=stockCountRows();
- $("stockCountRows").innerHTML=rows.length?rows.map(row=>'<tr><td><strong>'+esc(row.name)+'</strong><small class="stock-count-category">'+esc(row.category||"Uncategorized")+'</small></td><td>'+esc(row.unit||"")+'</td><td>'+Number(row.system).toLocaleString()+'</td><td><input class="stock-count-input" type="number" min="0" step="1" inputmode="numeric" data-stock-count="'+esc(row.id)+'" value="'+Number(row.system)+'" aria-label="Physical count for '+esc(row.name)+'"></td><td data-variance class="variance-neutral">0</td></tr>').join(""):'<tr><td colspan="5">No matching products.</td></tr>';
- $("stockCountRows").querySelectorAll("[data-stock-count]").forEach(input=>input.addEventListener("input",stockCountUpdateSummary));
+ $("stockCountRows").innerHTML=rows.length?rows.map(row=>'<tr><td><strong>'+esc(row.name)+'</strong><small class="stock-count-category">'+esc(row.category||"Uncategorized")+'</small></td><td>'+esc(row.unit||"")+'</td><td>'+Number(row.system).toLocaleString()+'</td><td><input class="stock-count-input" type="number" min="0" step="1" inputmode="numeric" data-stock-count="'+esc(row.id)+'" value="'+(row.count===undefined?Number(row.system):row.count===null?"":Number(row.count))+'" aria-label="Physical count for '+esc(row.name)+'"></td><td data-variance class="variance-neutral">0</td></tr>').join(""):'<tr><td colspan="5">No matching products.</td></tr>';
+ $("stockCountRows").querySelectorAll("[data-stock-count]").forEach(input=>input.addEventListener("input",()=>{const row=stockCountSnapshot.find(r=>String(r.id)===String(input.dataset.stockCount));if(row)row.count=input.value===""?null:Number(input.value);stockCountUpdateSummary();}));
  stockCountUpdateSummary();
 }
 function stockCountOpen(){
