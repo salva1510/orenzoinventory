@@ -603,6 +603,26 @@ $("quickMovementForm").onsubmit=e=>{
  $("quickMovementDialog").close();
  if(id)openMovement(id,type);
 };
+
+function openTopAccount(){
+ if(!currentCloudUser){$("cloudAuthDialog").showModal();return;}
+ const email=currentCloudUser.email||"Connected account";
+ $("accountEmail").textContent=email;
+ $("accountEmailDetail").textContent=email;
+ $("accountProducts").textContent=products.length.toLocaleString();
+ $("accountSync").textContent="Active";
+ $("accountRole").textContent="Premium account · Cloud connected";
+ $("accountDialog").showModal();
+}
+$("accountTopBtn").onclick=openTopAccount;
+$("toolsMenu")?.addEventListener("click",event=>{
+ if(event.target.closest("button")) $("toolsMenu").open=false;
+});
+document.addEventListener("click",event=>{
+ const menu=$("toolsMenu");
+ if(menu?.open&&!menu.contains(event.target))menu.open=false;
+});
+
 document.querySelectorAll("[data-nav]").forEach(button=>button.addEventListener("click",()=>{
  const action=button.dataset.nav;
  document.querySelectorAll(".bottom-nav-item").forEach(item=>item.classList.toggle("active",item===button));

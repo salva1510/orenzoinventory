@@ -1,4 +1,4 @@
-const CACHE_NAME = "orenzo-inventory-pwa-v4-premium-buttons-20261202";
+const CACHE_NAME = "orenzo-inventory-pwa-v5-clean-header-20261202";
 const APP_SHELL = [
   "./",
   "./index.html",

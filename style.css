@@ -1556,3 +1556,38 @@ button:disabled,button[disabled],.btn:disabled,.mini-btn:disabled{
 @media(prefers-reduced-motion:reduce){
   button,.btn,.mini-btn,.workspace-tab{transition:none}
 }
+
+
+/* CLEAN HEADER — ACCOUNT + CONSOLIDATED INVENTORY TOOLS */
+.top-actions-clean{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:10px;min-width:0}
+.top-actions-clean>.cloud-status{margin-right:auto}
+.top-actions-clean>#cloudLoginBtn,.top-actions-clean>#cloudSignOutBtn{display:none!important}
+.account-top-btn,.tools-menu-trigger{min-width:132px;min-height:44px!important}
+.account-top-btn{justify-content:center}
+.account-top-caret,.tools-menu-caret{font-size:12px;opacity:.78;margin-left:3px}
+.tools-menu{position:relative;flex:0 0 auto}
+.tools-menu>summary{list-style:none;cursor:pointer}
+.tools-menu>summary::-webkit-details-marker{display:none}
+.tools-menu[open]>.tools-menu-trigger{border-color:rgba(235,195,103,.65)!important;color:#ffe5a3!important}
+.tools-menu-panel{
+ position:absolute;z-index:1000;top:calc(100% + 10px);right:0;
+ display:grid;grid-template-columns:repeat(2,minmax(190px,1fr));gap:8px;
+ width:min(480px,calc(100vw - 28px));padding:15px;
+ border:1px solid rgba(225,190,112,.3);border-radius:16px;
+ background:linear-gradient(150deg,#252832 0%,#171a21 100%);
+ box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.tools-menu-heading{grid-column:1/-1;padding:2px 5px 8px;color:#d9bd7c;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.tools-menu-panel .btn{width:100%;min-width:0;min-height:42px;justify-content:flex-start;text-align:left;white-space:normal}
+@media(max-width:1100px){
+ .top-actions-clean{justify-content:flex-start;flex-wrap:wrap}
+ .top-actions-clean>.cloud-status{flex:1 1 100%}
+}
+@media(max-width:760px){
+ .top-actions-clean{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .top-actions-clean>.cloud-status{grid-column:1/-1}
+ .top-actions-clean>.account-top-btn,.top-actions-clean>.tools-menu,.top-actions-clean>#addProductBtn{width:100%;min-width:0}
+ .tools-menu{display:block}
+ .tools-menu-trigger{width:100%;min-width:0}
+ .tools-menu-panel{right:0;left:auto;grid-template-columns:1fr;width:min(420px,calc(100vw - 24px));max-height:min(65vh,520px);overflow:auto}
+}
