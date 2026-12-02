@@ -822,7 +822,7 @@ function setWorkspaceTab(tab){
  $("salesTabBtn").setAttribute("aria-selected",String(sales));
 }
 $("productsTabBtn").onclick=()=>setWorkspaceTab("products");
-$("salesTabBtn").onclick=()=>setWorkspaceTab("sales");
+$("salesTabBtn").onclick=()=>{setWorkspaceTab("sales");loadSalesHistory();};
 $("recordSaleOpenBtn").onclick=openRecordSale;
 $("recordSaleClose").onclick=$("recordSaleCancel").onclick=()=>$("recordSaleDialog").close();
 $("saleProduct").onchange=()=>{const p=products.find(x=>String(x.id)===$("saleProduct").value);if(p){$("salePrice").value=p.selling_price??"";$("saleCost").value=p.purchase_cost??"";}updateSalePreview();};
@@ -853,7 +853,7 @@ $("recordSaleForm").onsubmit=async e=>{
  }
  await recordStockMovements([{product_id:p.id,product_name:p.name,movement_type:"stock_out",quantity:qty,previous_quantity:previous,new_quantity:p.quantity,unit:p.unit,reference:reference||("Sale "+order.id.slice(0,8)),notes:"Recorded sale"}]);
  $("recordSaleDialog").close();$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";
- await refreshExecutiveAnalytics();
+ await refreshExecutiveAnalytics();await loadSalesHistory();
  alert("Sale recorded and inventory updated successfully.");
 };
 
