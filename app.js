@@ -732,6 +732,68 @@ async function refreshExecutiveAnalytics(){
  $("salesTodayCount").textContent=todayOrders.length+" transactions today";
  $("analyticsNote").textContent="Inventory valuation uses only entered product prices. Sales analytics use saved completed transactions (latest 1,000). No historical sales are estimated.";
 }
+let salesHistoryOrders=[],salesHistoryItems=[];
+const salesDateKey=value=>value?new Date(value).toLocaleDateString("en-CA"):"";
+function filteredSalesHistory(){
+ const from=$("salesDateFrom").value,to=$("salesDateTo").value,status=$("salesStatusFilter").value,q=$("salesHistorySearch").value.trim().toLowerCase();
+ return salesHistoryOrders.filter(o=>{
+  const day=salesDateKey(o.sold_at);
+  if(from&&day<from)return false;
+  if(to&&day>to)return false;
+  if(status!=="all"&&o.status!==status)return false;
+  if(q){
+   const items=salesHistoryItems.filter(x=>x.order_id===o.id);
+   const hay=[o.order_number,o.notes,...items.map(x=>x.product_name)].join(" ").toLowerCase();
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ });
+}
+function renderSalesHistory(){
+ const rows=filteredSalesHistory();
+ const total=rows.reduce((n,o)=>n+Number(o.total||0),0);
+ $("salesHistoryCount").textContent=rows.length+" transaction(s)";
+ $("salesHistoryTotal").textContent=money(total);
+ $("salesHistoryRows").innerHTML=rows.length?rows.map(o=>{
+  const items=salesHistoryItems.filter(x=>x.order_id===o.id);
+  const itemText=items.map(x=>esc(x.product_name)+" × "+Number(x.quantity).toLocaleString()+" "+esc(x.unit||"")).join("<br>")||"—";
+  const stamp=o.sold_at?new Date(o.sold_at).toLocaleString():"—";
+  return '<tr><td>'+esc(stamp)+'</td><td>'+esc(o.order_number||o.notes||("SALE-"+String(o.id).slice(0,8)))+'</td><td>'+itemText+'</td><td>'+money(o.total)+'</td><td><span class="po-status">'+esc(String(o.status||"unknown").toUpperCase())+'</span></td></tr>';
+ }).join(""):'<tr><td colspan="5">No sales match the selected filters.</td></tr>';
+ $("salesHistoryNote").textContent="Showing "+rows.length+" of "+salesHistoryOrders.length+" saved transaction(s). This is a read-only view.";
+}
+async function loadSalesHistory(){
+ if(!currentCloudUser){$("salesHistoryRows").innerHTML='<tr><td colspan="5">Mag-login muna sa cloud para makita ang sales history.</td></tr>';return;}
+ $("salesHistoryRows").innerHTML='<tr><td colspan="5">Loading sales history…</td></tr>';
+ $("salesHistoryRefreshBtn").disabled=true;
+ const {data:orders,error}=await cloudClient.from("sales_orders").select("id,order_number,total,sold_at,status,notes").eq("user_id",currentCloudUser.id).order("sold_at",{ascending:false}).limit(1000);
+ if(error){$("salesHistoryRows").innerHTML='<tr><td colspan="5">Sales history unavailable: '+esc(error.message)+'</td></tr>';$("salesHistoryRefreshBtn").disabled=false;return;}
+ salesHistoryOrders=orders||[];
+ const ids=salesHistoryOrders.map(o=>o.id);
+ salesHistoryItems=[];
+ if(ids.length){
+  const {data,error:itemError}=await cloudClient.from("sales_order_items").select("order_id,product_name,quantity,unit,line_total").eq("user_id",currentCloudUser.id).in("order_id",ids);
+  if(itemError){$("salesHistoryRows").innerHTML='<tr><td colspan="5">Sales item details unavailable: '+esc(itemError.message)+'</td></tr>';$("salesHistoryRefreshBtn").disabled=false;return;}
+  salesHistoryItems=data||[];
+ }
+ renderSalesHistory();
+ $("salesHistoryRefreshBtn").disabled=false;
+}
+["salesDateFrom","salesDateTo","salesStatusFilter","salesHistorySearch"].forEach(id=>$(id).addEventListener("input",renderSalesHistory));
+$("salesHistoryRefreshBtn").onclick=loadSalesHistory;
+$("salesHistoryExportBtn").onclick=()=>{
+ const rows=filteredSalesHistory();
+ if(!rows.length){alert("Walang sales records na ie-export sa kasalukuyang filter.");return;}
+ const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const csv=[["Date / Time","Reference","Products","Total","Status"],...rows.map(o=>[
+  o.sold_at||"",o.order_number||o.notes||o.id,
+  salesHistoryItems.filter(x=>x.order_id===o.id).map(x=>x.product_name+" x "+x.quantity+" "+(x.unit||"")).join("; "),
+  Number(o.total||0),o.status||""
+ ])].map(row=>row.map(quote).join(",")).join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="orenzo-sales-history-"+new Date().toISOString().slice(0,10)+".csv";link.click();URL.revokeObjectURL(url);
+};
 function updateSalePreview(){
  const p=products.find(x=>String(x.id)===$("saleProduct").value);
  const qty=Math.max(0,Number($("saleQty").value)||0),price=Math.max(0,Number($("salePrice").value)||0),cost=Math.max(0,Number($("saleCost").value)||0);
