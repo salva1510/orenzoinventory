@@ -1591,3 +1591,24 @@ button:disabled,button[disabled],.btn:disabled,.mini-btn:disabled{
  .tools-menu-trigger{width:100%;min-width:0}
  .tools-menu-panel{right:0;left:auto;grid-template-columns:1fr;width:min(420px,calc(100vw - 24px));max-height:min(65vh,520px);overflow:auto}
 }
+
+
+/* FIX: Export actions sit on the light welcome surface, not the dark toolbar */
+.welcome>.btn.btn-outline{
+  color:#493411!important;
+  background:linear-gradient(135deg,#fffdf7 0%,#f5e8c8 100%)!important;
+  border:1px solid #d7b66c!important;
+  box-shadow:0 4px 12px rgba(112,82,27,.12),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  text-shadow:none!important;
+  font-weight:800;
+}
+.welcome>.btn.btn-outline:hover{
+  color:#30220c!important;
+  background:linear-gradient(135deg,#fff4d7 0%,#ecd18d 100%)!important;
+  border-color:#bd9139!important;
+  box-shadow:0 7px 16px rgba(112,82,27,.18)!important;
+}
+.welcome>.btn.btn-outline:focus-visible{
+  outline:3px solid rgba(190,143,48,.32);
+  outline-offset:3px;
+}
