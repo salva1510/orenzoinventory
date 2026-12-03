@@ -37,11 +37,23 @@ async function syncCloudInventory(){
  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
  if(!cloudClient||!currentCloudUser||cloudSyncBusy)return false;
  cloudSyncBusy=true;cloudStatus("Saving cloud…");
- const rows=products.map(cloudRow);
- const {error}=rows.length?await cloudClient.from("products").upsert(rows,{onConflict:"user_id,id"}):{error:null};
- cloudSyncBusy=false;
- if(error){cloudStatus("Sync error");console.error(error);alert("Na-save locally pero pumalya ang cloud sync: "+error.message);return false;}
- cloudStatus("Cloud synced · "+products.length+" products",true);return true;
+ try{
+  const rows=products.map(cloudRow);
+  const {error}=rows.length?await cloudClient.from("products").upsert(rows,{onConflict:"user_id,id"}):{error:null};
+  if(error){
+   cloudStatus("Sync error");console.error(error);
+   alert("Na-save locally pero pumalya ang cloud sync: "+error.message+"\n\nI-check ang internet/cloud connection. I-verify muna ang stock bago ulitin ang import.");
+   return false;
+  }
+  cloudStatus("Cloud synced · "+products.length+" products",true);return true;
+ }catch(error){
+  cloudStatus("Cloud connection failed");console.error("Cloud inventory sync failed:",error);
+  alert("Na-save locally pero pumalya ang cloud sync: "+(error?.message||"Network request failed")+
+   "\n\nHindi makumpirma kung natanggap ng cloud ang request. I-refresh ang cloud inventory at i-verify muna ang stock bago ulitin ang import.");
+  return false;
+ }finally{
+  cloudSyncBusy=false;
+ }
 }
 const save=()=>syncCloudInventory();
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -407,6 +419,14 @@ $("waybillApply").onclick=async()=>{
  const selected=waybillRows.filter(r=>r.selected);
  if(!selected.length)return;
  for(const r of selected){const p=products.find(x=>x.id===r.productId);if(!p||excludedWaybillCategory(p.category)){alert("Nagbago ang stock o matching. I-refresh ang preview bago mag-apply.");return;}}
+ // A previous request may have reached Supabase even if the browser lost its response.
+ // Check the cloud-loaded product notes for this file fingerprint before allowing a retry.
+ const importTag="Waybill CSV "+waybillFingerprint.slice(0,12);
+ const possiblyApplied=selected.filter(r=>String(products.find(p=>p.id===r.productId)?.notes||"").includes(importTag));
+ if(possiblyApplied.length){
+  alert("May cloud record na para sa Waybill file na ito ("+possiblyApplied.length+" matched item(s)). Na-block ang retry para maiwasan ang dobleng stock deduction. I-verify muna ang quantities at Stock History.");
+  return;
+ }
  const requested=selected.reduce((n,r)=>n+r.qty,0);
  const actual=selected.reduce((n,r)=>{const p=products.find(x=>x.id===r.productId);return n+Math.min(Number(p.quantity)||0,r.qty);},0);
  const shortageCount=selected.filter(r=>r.qty>(Number(products.find(p=>p.id===r.productId)?.quantity)||0)).length;
