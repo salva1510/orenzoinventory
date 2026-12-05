@@ -163,17 +163,35 @@ $("productForm").onsubmit=async e=>{
  const index=products.findIndex(x=>String(x.id)===String(id));
  const previous=index>=0?{...products[index]}:null;
  localStorage.setItem(LAST_CATEGORY_KEY,selectedCategory);
- if(index>=0)products[index]=p;else products.push(p);
- const ok=await save();
- if(!ok){
-  const currentIndex=products.findIndex(x=>String(x.id)===String(id));
-  if(previous){if(currentIndex>=0)products[currentIndex]=previous;}
-  else if(currentIndex>=0)products.splice(currentIndex,1);
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
-  alert("Hindi nakumpirma ang cloud save. Ibinalik ang dating product record para hindi magmukhang saved ang hindi pa na-sync. Subukan ulit kapag Cloud connected na.");
-  return;
+ cloudSyncBusy=true;cloudStatus("Saving product…");
+ try{
+  let result;
+  if(previous){
+   const row=cloudRow(p);
+   const {id:recordId,user_id,...changes}=row;
+   result=await cloudClient.from("products").update(changes)
+    .eq("user_id",currentCloudUser.id).eq("id",String(id))
+    .select("id,name").maybeSingle();
+  }else{
+   result=await cloudClient.from("products").insert(cloudRow(p))
+    .select("id,name").single();
+  }
+  if(result.error)throw result.error;
+  if(!result.data||String(result.data.id)!==String(id)||result.data.name!==p.name){
+   throw new Error("Hindi na-verify ang updated product record sa cloud. Walang local change na ia-apply.");
+  }
+  if(index>=0)products[index]=p;else products.push(p);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));
+  render();refreshExecutiveAnalytics();cloudStatus("Cloud synced · "+products.length+" products",true);
+  $("productDialog").close();
+ }catch(error){
+  cloudStatus("Product save failed");
+  console.error("Product record save failed:",error);
+  alert("Hindi nakumpirma ang product save sa cloud: "+(error?.message||"Unknown error")+
+   "\n\nWalang local update na ise-save. I-check ang internet at subukan ulit.");
+ }finally{
+  cloudSyncBusy=false;
  }
- $("productDialog").close();
 };
 $("movementForm").onsubmit=async e=>{
  e.preventDefault();const p=products.find(x=>x.id===$("movementProductId").value);if(!p)return;
