@@ -358,7 +358,7 @@ $("waybillFile").onchange=async e=>{
   if(prior.includes(hash)){alert("May file sa napili mo na na-process na dati sa browser na ito: "+file.name+". Hindi ito isasama para maiwasan ang duplicate Stock Out.");e.target.value="";return;}
   let raw=[];
   const fileText=ext==="xls"?new TextDecoder("utf-8").decode(bytes).replace(/^(?:\\uFEFF|\uFEFF)/,""):"";
-  const isHtmlExcel=ext==="xls"&&(/<\\s*(html|table|thead|tbody)\b/i.test(fileText));
+  const isHtmlExcel=ext==="xls"&&(/<\s*(html|table|thead|tbody)\b/i.test(fileText));
   if(ext==="csv"){
    raw=parseCSV(new TextDecoder().decode(bytes));
   }else if(isHtmlExcel){
