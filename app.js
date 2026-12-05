@@ -34,8 +34,9 @@ async function loadCloudInventory(user){
  }else {cloudStatus("Cloud connected · 0 products",true);refreshExecutiveAnalytics();}
 }
 async function syncCloudInventory(){
+ if(!cloudClient||!currentCloudUser){cloudStatus("Cloud not connected");alert("Hindi pa connected sa cloud. Hindi ise-save ang product changes. Mag-login at hintaying maging Cloud connected.");return false;}
+ if(cloudSyncBusy){alert("May ongoing cloud save. Maghintay muna bago mag-edit ulit.");return false;}
  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
- if(!cloudClient||!currentCloudUser||cloudSyncBusy)return false;
  cloudSyncBusy=true;cloudStatus("Saving cloud…");
  try{
   const rows=products.map(cloudRow);
@@ -152,13 +153,27 @@ document.addEventListener("keydown",e=>{
 });
 $("closeDialog").onclick=$("cancelDialog").onclick=()=>$("productDialog").close();
 $("closeMovement").onclick=$("cancelMovement").onclick=()=>$("movementDialog").close();
-$("productForm").onsubmit=e=>{
- e.preventDefault();const id=$("productId").value||crypto.randomUUID();
+$("productForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!currentCloudUser||!cloudClient){alert("Hindi connected sa cloud. Mag-login at hintaying lumabas ang Cloud connected bago mag-save.");return;}
+ if(cloudSyncBusy){alert("May ongoing cloud save. Maghintay muna.");return;}
+ const id=$("productId").value||crypto.randomUUID();
  const selectedCategory=$("category").value;
  const p={id,name:$("name").value.trim(),category:selectedCategory,barcode:$("barcode").value.trim(),quantity:Number($("quantity").value),reorder:Number($("reorder").value),unit:$("unit").value,expiry:$("expiry").value,notes:$("notes").value.trim(),purchase_cost:$("purchaseCost").value===""?"":Number($("purchaseCost").value),selling_price:$("sellingPrice").value===""?"":Number($("sellingPrice").value)};
+ const index=products.findIndex(x=>String(x.id)===String(id));
+ const previous=index>=0?{...products[index]}:null;
  localStorage.setItem(LAST_CATEGORY_KEY,selectedCategory);
- const i=products.findIndex(x=>x.id===id);if(i>=0)products[i]=p;else products.push(p);
- $("productDialog").close();save();
+ if(index>=0)products[index]=p;else products.push(p);
+ const ok=await save();
+ if(!ok){
+  const currentIndex=products.findIndex(x=>String(x.id)===String(id));
+  if(previous){if(currentIndex>=0)products[currentIndex]=previous;}
+  else if(currentIndex>=0)products.splice(currentIndex,1);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
+  alert("Hindi nakumpirma ang cloud save. Ibinalik ang dating product record para hindi magmukhang saved ang hindi pa na-sync. Subukan ulit kapag Cloud connected na.");
+  return;
+ }
+ $("productDialog").close();
 };
 $("movementForm").onsubmit=async e=>{
  e.preventDefault();const p=products.find(x=>x.id===$("movementProductId").value);if(!p)return;
