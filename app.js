@@ -350,15 +350,35 @@ $("waybillFile").onchange=async e=>{
  const grouped=new Map(),fileHashes=[];
  for(const file of files){
   const ext=(file.name.split(".").pop()||"").toLowerCase();
-  if(!["csv","xlsx"].includes(ext)){alert("CSV at Excel .xlsx files lang ang supported.");e.target.value="";return;}
+  if(!["csv","xlsx","xls"].includes(ext)){alert("CSV at Excel .xls/.xlsx files lang ang supported.");e.target.value="";return;}
   const bytes=await file.arrayBuffer();
   const digest=await crypto.subtle.digest("SHA-256",bytes);
   const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
   fileHashes.push({name:file.name,hash});
   if(prior.includes(hash)){alert("May file sa napili mo na na-process na dati sa browser na ito: "+file.name+". Hindi ito isasama para maiwasan ang duplicate Stock Out.");e.target.value="";return;}
   let raw=[];
+  const fileText=ext==="xls"?new TextDecoder("utf-8").decode(bytes):"";
+  const isHtmlExcel=ext==="xls"&&(/<\\s*(html|table|thead|tbody)\\b/i.test(fileText));
   if(ext==="csv"){
    raw=parseCSV(new TextDecoder().decode(bytes));
+  }else if(isHtmlExcel){
+   // Some inventory exports are HTML tables saved with an .xls extension.
+   // Read the actual table cells so the user's original file imports directly.
+   const doc=new DOMParser().parseFromString(fileText.replace(/^\\uFEFF/,""),"text/html");
+   const tables=[...doc.querySelectorAll("table")];
+   let found=false;
+   for(const table of tables){
+    const rows=[...table.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("th,td")].map(cell=>(cell.innerText||cell.textContent||"").replace(/\\s+/g," ").trim()));
+    const headerIndex=rows.findIndex(row=>{
+     const heads=row.map(v=>v.toLowerCase());
+     return heads.includes("item")&&heads.includes("qty");
+    });
+    if(headerIndex>=0){
+     raw=rows.slice(headerIndex).filter(row=>row.some(v=>String(v||"").trim()));
+     found=true;break;
+    }
+   }
+   if(!found){alert("Hindi makita ang Item at Qty columns sa HTML-based .xls file: "+file.name);e.target.value="";return;}
   }else{
    if(!window.ExcelJS){alert("Hindi ma-load ang Excel reader. I-refresh ang page at subukan ulit.");return;}
    const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(bytes);
@@ -378,7 +398,7 @@ $("waybillFile").onchange=async e=>{
     }
     if(found)break;
    }
-   if(!found){alert("Hindi makita ang header na Item at Qty sa Excel file: "+file.name);return;}
+   if(!found){alert("Hindi makita ang header na Item at Qty sa Excel file: "+file.name);e.target.value="";return;}
   }
   if(raw.length<2){alert("Walang item rows sa file: "+file.name);return;}
   const headers=raw[0].map(x=>String(x??"").trim().toLowerCase());
