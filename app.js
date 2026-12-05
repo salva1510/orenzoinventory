@@ -357,8 +357,8 @@ $("waybillFile").onchange=async e=>{
   fileHashes.push({name:file.name,hash});
   if(prior.includes(hash)){alert("May file sa napili mo na na-process na dati sa browser na ito: "+file.name+". Hindi ito isasama para maiwasan ang duplicate Stock Out.");e.target.value="";return;}
   let raw=[];
-  const fileText=ext==="xls"?new TextDecoder("utf-8").decode(bytes):"";
-  const isHtmlExcel=ext==="xls"&&(/<\s*(html|table|thead|tbody)\b/i.test(fileText));
+  const fileText=ext==="xls"?new TextDecoder("utf-8").decode(bytes).replace(/^(?:\\uFEFF|\uFEFF)/,""):"";
+  const isHtmlExcel=ext==="xls"&&(/<\\s*(html|table|thead|tbody)\b/i.test(fileText));
   if(ext==="csv"){
    raw=parseCSV(new TextDecoder().decode(bytes));
   }else if(isHtmlExcel){
@@ -379,26 +379,53 @@ $("waybillFile").onchange=async e=>{
     }
    }
    if(!found){alert("Hindi makita ang Item at Qty columns sa HTML-based .xls file: "+file.name);e.target.value="";return;}
-  }else{
-   if(!window.ExcelJS){alert("Hindi ma-load ang Excel reader. I-refresh ang page at subukan ulit.");return;}
-   const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(bytes);
-   let found=false;
-   for(const ws of workbook.worksheets){
-    for(let rn=1;rn<=Math.min(ws.rowCount,30);rn++){
-     const vals=ws.getRow(rn).values.slice(1).map(v=>String(v??"").trim());
-     const heads=vals.map(v=>v.toLowerCase());
-     const itemCol=heads.indexOf("item"),qtyCol=heads.indexOf("qty");
-     if(itemCol<0||qtyCol<0)continue;
-     raw.push(vals);
-     for(let r=rn+1;r<=ws.rowCount;r++){
-      const row=ws.getRow(r).values.slice(1).map(v=>v==null?"":(typeof v==="object"&&"text" in v?v.text:String(v)));
-      if(row.some(v=>String(v??"").trim()))raw.push(row);
+  }else if(ext==="xls"){
+   if(!window.XLSX){alert("Hindi ma-load ang legacy Excel reader. I-refresh ang page at subukan ulit.");e.target.value="";return;}
+   try{
+    const workbook=window.XLSX.read(bytes,{type:"array",cellDates:false});
+    let found=false;
+    for(const sheetName of workbook.SheetNames){
+     const sheet=workbook.Sheets[sheetName];
+     const rows=window.XLSX.utils.sheet_to_json(sheet,{header:1,defval:"",raw:false});
+     const headerIndex=rows.findIndex(row=>{
+      const heads=row.map(v=>String(v??"").trim().toLowerCase());
+      return heads.includes("item")&&heads.includes("qty");
+     });
+     if(headerIndex>=0){
+      raw=rows.slice(headerIndex).map(row=>row.map(v=>String(v??"").trim())).filter(row=>row.some(Boolean));
+      found=true;break;
      }
-     found=true;break;
     }
-    if(found)break;
+    if(!found){alert("Hindi makita ang Item at Qty columns sa original .xls file: "+file.name);e.target.value="";return;}
+   }catch(parseError){
+    console.error("Legacy XLS parse failed:",parseError);
+    alert("Hindi mabasa ang .xls file: "+file.name+". Siguraduhing valid Excel/HTML XLS file ito.");e.target.value="";return;
    }
-   if(!found){alert("Hindi makita ang header na Item at Qty sa Excel file: "+file.name);e.target.value="";return;}
+  }else{
+   if(!window.ExcelJS){alert("Hindi ma-load ang .xlsx reader. I-refresh ang page at subukan ulit.");e.target.value="";return;}
+   try{
+    const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(bytes);
+    let found=false;
+    for(const ws of workbook.worksheets){
+     for(let rn=1;rn<=Math.min(ws.rowCount,30);rn++){
+      const vals=ws.getRow(rn).values.slice(1).map(v=>String(v??"").trim());
+      const heads=vals.map(v=>v.toLowerCase());
+      const itemCol=heads.indexOf("item"),qtyCol=heads.indexOf("qty");
+      if(itemCol<0||qtyCol<0)continue;
+      raw.push(vals);
+      for(let r=rn+1;r<=ws.rowCount;r++){
+       const row=ws.getRow(r).values.slice(1).map(v=>v==null?"":(typeof v==="object"&&"text" in v?v.text:String(v)));
+       if(row.some(v=>String(v??"").trim()))raw.push(row);
+      }
+      found=true;break;
+     }
+     if(found)break;
+    }
+    if(!found){alert("Hindi makita ang header na Item at Qty sa Excel file: "+file.name);e.target.value="";return;}
+   }catch(parseError){
+    console.error("XLSX parse failed:",parseError);
+    alert("Hindi mabasa ang .xlsx file: "+file.name+". I-check kung valid Excel workbook ito.");e.target.value="";return;
+   }
   }
   if(raw.length<2){alert("Walang item rows sa file: "+file.name);return;}
   const headers=raw[0].map(x=>String(x??"").trim().toLowerCase());

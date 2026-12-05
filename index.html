@@ -190,8 +190,8 @@
       <button type="button" class="close-btn" id="waybillClose" aria-label="Close">×</button>
     </div>
     <div class="waybill-content">
-      <div class="waybill-intro"><strong>Import daily-per-item report</strong><span>CSV or Excel (.xlsx). Store Supplies and Frozen Store are automatically protected. Only exact and approved matches can be deducted.</span></div>
-      <label class="waybill-file-label"><span class="waybill-file-title">SELECT WAYBILL FILES</span><input id="waybillFile" type="file" multiple accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><small>You can select more than one file. Quantities will be combined before matching.</small></label>
+      <div class="waybill-intro"><strong>Import daily-per-item report</strong><span>CSV or Excel (.xls/.xlsx). Store Supplies and Frozen Store are automatically protected. Only exact and approved matches can be deducted.</span></div>
+      <label class="waybill-file-label"><span class="waybill-file-title">SELECT WAYBILL FILES</span><input id="waybillFile" type="file" multiple accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/octet-stream"><small>You can select more than one file. Quantities will be combined before matching.</small></label>
       <div id="waybillSummary" class="waybill-summary">Wala pang napipiling file.</div>
       <div class="waybill-table-card">
         <div class="waybill-table-heading"><strong>Item matching review</strong><span>Check matched product, stock and result before applying</span></div>
@@ -313,8 +313,9 @@
     <button type="button" class="bottom-nav-item" data-nav="account"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span>Account</span></button>
   </nav>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="pwa-register.js" defer></script>
-  <script src="app.js?v=expiry-fefo-20261201"></script>
+  <script src="app.js?v=waybill-xls-original-support-20261205"></script>
 </body>
 </html>
