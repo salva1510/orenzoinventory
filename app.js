@@ -195,6 +195,40 @@ $("productRows").addEventListener("click",e=>{
 });
 ["searchInput","categoryFilter","statusFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",render));
 $("showLowBtn").onclick=()=>{$("statusFilter").value="low";render();};
+$("exportProductsFullBtn").onclick=async()=>{
+ if(!products.length){alert("Walang product records na ie-export.");return;}
+ if(!window.ExcelJS){alert("Hindi pa available ang Excel exporter. I-refresh ang page at subukan ulit.");return;}
+ const workbook=new ExcelJS.Workbook();
+ workbook.creator="Orenzo Inventory Pro";
+ workbook.created=new Date();
+ const ws=workbook.addWorksheet("Products", {views:[{state:"frozen",ySplit:1}]});
+ // Export every field present on the live product objects so recovery keeps IDs and all available metadata.
+ const preferred=["id","name","category","barcode","quantity","unit","reorder","expiry","notes","purchase_cost","selling_price"];
+ const keys=[...new Set([...preferred.filter(k=>products.some(p=>Object.prototype.hasOwnProperty.call(p,k))),...products.flatMap(p=>Object.keys(p||{}))])];
+ ws.columns=keys.map(key=>({key,width:Math.min(36,Math.max(14,key.length+4))}));
+ ws.addRow(keys.map(k=>k.replace(/_/g," ").replace(/\\b\\w/g,c=>c.toUpperCase())));
+ ws.getRow(1).height=24;
+ ws.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
+ ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF9A4D16"}};
+ ws.getRow(1).alignment={vertical:"middle",wrapText:true};
+ products.slice().sort((a,b)=>String(a.category||"").localeCompare(String(b.category||""))||String(a.name||"").localeCompare(String(b.name||""))).forEach(p=>{
+  ws.addRow(keys.map(k=>{
+   const v=p?.[k];
+   if(v===undefined||v===null)return "";
+   if(typeof v==="object")return JSON.stringify(v);
+   return v;
+  }));
+ });
+ ws.autoFilter={from:{row:1,column:1},to:{row:Math.max(1,ws.rowCount),column:keys.length}};
+ ws.eachRow((row,n)=>{if(n>1)row.alignment={vertical:"middle",wrapText:true};});
+ try{
+  const buffer=await workbook.xlsx.writeBuffer();
+  const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="orenzo-products-full-export-"+new Date().toISOString().slice(0,10)+".xlsx";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(err){console.error(err);alert("Hindi nagawa ang Products Excel export: "+err.message);}
+};
 $("exportBtn").onclick=async()=>{
  if(!window.ExcelJS){alert("Hindi pa available ang Excel exporter. I-refresh ang page at subukan ulit.");return;}
  const workbook=new ExcelJS.Workbook();workbook.creator="Orenzo Inventory Pro";workbook.created=new Date();
