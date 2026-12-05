@@ -358,7 +358,8 @@ $("waybillFile").onchange=async e=>{
   if(prior.includes(hash)){alert("May file sa napili mo na na-process na dati sa browser na ito: "+file.name+". Hindi ito isasama para maiwasan ang duplicate Stock Out.");e.target.value="";return;}
   let raw=[];
   const fileText=ext==="xls"?new TextDecoder("utf-8").decode(bytes).replace(/^(?:\\uFEFF|\uFEFF)/,""):"";
-  const isHtmlExcel=ext==="xls"&&(/<\s*(html|table|thead|tbody)\b/i.test(fileText));
+  const htmlProbe=fileText.slice(0,4096).replace(/\\uFEFF/gi,"").trimStart().toLowerCase();
+  const isHtmlExcel=ext==="xls"&&(htmlProbe.includes("<html")||htmlProbe.includes("<table")||htmlProbe.includes("<!doctype html"));
   if(ext==="csv"){
    raw=parseCSV(new TextDecoder().decode(bytes));
   }else if(isHtmlExcel){
@@ -370,7 +371,7 @@ $("waybillFile").onchange=async e=>{
    for(const table of tables){
     const rows=[...table.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("th,td")].map(cell=>(cell.innerText||cell.textContent||"").replace(/\s+/g," ").trim()));
     const headerIndex=rows.findIndex(row=>{
-     const heads=row.map(v=>v.toLowerCase());
+     const heads=row.map(v=>String(v??"").trim().toLowerCase());
      return heads.includes("item")&&heads.includes("qty");
     });
     if(headerIndex>=0){
