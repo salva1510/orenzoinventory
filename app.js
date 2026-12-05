@@ -358,17 +358,17 @@ $("waybillFile").onchange=async e=>{
   if(prior.includes(hash)){alert("May file sa napili mo na na-process na dati sa browser na ito: "+file.name+". Hindi ito isasama para maiwasan ang duplicate Stock Out.");e.target.value="";return;}
   let raw=[];
   const fileText=ext==="xls"?new TextDecoder("utf-8").decode(bytes):"";
-  const isHtmlExcel=ext==="xls"&&(/<\\s*(html|table|thead|tbody)\\b/i.test(fileText));
+  const isHtmlExcel=ext==="xls"&&(/<\s*(html|table|thead|tbody)\b/i.test(fileText));
   if(ext==="csv"){
    raw=parseCSV(new TextDecoder().decode(bytes));
   }else if(isHtmlExcel){
    // Some inventory exports are HTML tables saved with an .xls extension.
    // Read the actual table cells so the user's original file imports directly.
-   const doc=new DOMParser().parseFromString(fileText.replace(/^\\uFEFF/,""),"text/html");
+   const doc=new DOMParser().parseFromString(fileText.replace(/^\uFEFF/,""),"text/html");
    const tables=[...doc.querySelectorAll("table")];
    let found=false;
    for(const table of tables){
-    const rows=[...table.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("th,td")].map(cell=>(cell.innerText||cell.textContent||"").replace(/\\s+/g," ").trim()));
+    const rows=[...table.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("th,td")].map(cell=>(cell.innerText||cell.textContent||"").replace(/\s+/g," ").trim()));
     const headerIndex=rows.findIndex(row=>{
      const heads=row.map(v=>v.toLowerCase());
      return heads.includes("item")&&heads.includes("qty");
@@ -1251,7 +1251,7 @@ $("stockCountExportBtn").onclick=()=>{
  const csv=[["Product ID","Product","Category","Unit","System Quantity","Physical Count","Variance"],
   ...rows.map(r=>[r.id,r.name,r.category,r.unit,r.system,r.counted===null?"":r.counted,r.counted===null?"":r.variance])];
  const content=csv.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const blob=new Blob(["\\uFEFF",content],{type:"text/csv;charset=utf-8"});
+ const blob=new Blob(["\uFEFF",content],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="orenzo-stock-count-"+new Date().toISOString().slice(0,10)+".csv";
  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
