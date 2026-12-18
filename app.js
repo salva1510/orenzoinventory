@@ -82,10 +82,12 @@ function render(){
  });
  $("productRows").innerHTML=filtered.map(p=>{
   const [st,cls]=statusOf(p);
-  return `<tr><td data-label="Product"><div class="product-name">${esc(p.name)}</div><div class="subline">${esc(p.barcode||"Original Excel record")}</div></td>
-  <td data-label="Category">${esc(p.category)}</td><td data-label="On hand" class="qty">${Number(p.quantity).toLocaleString()} ${esc(p.unit)}</td>
-  <td data-label="Reorder level">${Number(p.reorder)>0?Number(p.reorder)+" "+esc(p.unit):"Not set"}</td>
-  <td data-label="Expiry">${p.expiry?new Date(p.expiry+"T00:00:00").toLocaleDateString():"Not provided"}</td>
+  return `<tr class="product-row">
+  <td data-label="Product" class="product-cell"><div class="product-cell-main"><span class="product-mark">P</span><div class="product-copy"><div class="product-name">${esc(p.name)}</div><div class="product-meta">${p.barcode?'<span class="meta-label">Barcode</span> '+esc(p.barcode):'<span class="meta-muted">No barcode recorded</span>'}</div></div></div></td>
+  <td data-label="Category"><span class="category-tag">${esc(p.category||"Uncategorized")}</span></td>
+  <td data-label="On hand"><div class="stock-cell"><strong class="qty">${Number(p.quantity).toLocaleString()}</strong><span class="stock-unit">${esc(p.unit)}</span></div></td>
+  <td data-label="Reorder level"><span class="detail-value">${Number(p.reorder)>0?Number(p.reorder).toLocaleString()+" "+esc(p.unit):"—"}</span><span class="detail-hint">${Number(p.reorder)>0?"Reorder threshold":"No threshold set"}</span></td>
+  <td data-label="Expiry"><span class="detail-value">${p.expiry?new Date(p.expiry+"T00:00:00").toLocaleDateString():"—"}</span><span class="detail-hint">${p.expiry?"Expiry date":"No expiry recorded"}</span></td>
   <td data-label="Status"><span class="pill ${cls}">${st}</span></td>
   <td data-label="Actions"><div class="actions"><button class="mini-btn icon-action" data-edit="${p.id}" aria-label="Edit product" title="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-.8 4.8L8 20l11-11-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></svg></button><button class="mini-btn icon-action danger-action" data-delete="${p.id}" aria-label="Delete product" title="Delete product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></td></tr>`;
  }).join("");
