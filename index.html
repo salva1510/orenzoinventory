@@ -133,7 +133,7 @@
         <label class="wide">Product name<input id="name" required maxlength="100" placeholder="e.g. Dairy Essence Cheese 2kg"></label>
         <label>Category<select id="category"><option>Cheese</option><option>Dairy</option><option>Grocery</option><option>Snacks</option><option>Consumables</option><option>Others</option></select></label>
         <label>Barcode / SKU<input id="barcode" placeholder="Optional"></label>
-        <label>Quantity on hand<input id="quantity" type="number" min="0" step="1" value="0" required></label>
+        <div class="wide stock-control-note"><strong>Quantity is managed separately</strong><span>Use Stock In to add quantity or Stock Out to deduct quantity. Product details cannot change on-hand stock.</span></div>
         <label>Reorder stock<input id="reorder" type="number" min="0" step="1" value="5" required></label>
         <label>Unit<select id="unit"><option>pcs</option><option>box</option><option>innerbox</option><option>tie</option><option>pack</option><option>set</option><option>tub</option><option>kg</option><option>liter</option></select></label>
         <label>Expiry date<input id="expiry" type="date"></label>
@@ -210,9 +210,9 @@
         <div class="stock-count-metrics"><div><span>Products counted</span><strong id="stockCountTouched">0 / 0</strong></div><div><span>Discrepancies</span><strong id="stockCountVariance">0</strong></div><div><span>Net variance</span><strong id="stockCountNet">0</strong></div></div>
       </div>
       <div class="waybill-table-card stock-count-table-card"><div class="table-wrap"><table><thead><tr><th>Product</th><th>Unit</th><th>System Qty</th><th>Physical Count</th><th>Variance</th></tr></thead><tbody id="stockCountRows"></tbody></table></div></div>
-      <div class="waybill-note"><span>ⓘ</span><p>Counts are only a preview until you press Apply Reconciliation. Unchanged products are not updated. Every applied variance is recorded in Stock Movement History.</p></div>
+      <div class="waybill-note"><span>ⓘ</span><p>Physical counts are reference-only. To correct a variance, record the actual addition in Stock In or deduction in Stock Out. Product quantity cannot be changed by reconciliation.</p></div>
     </div>
-    <div class="waybill-footer"><span id="stockCountFooter">No stock changes have been applied.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="stockCountExportBtn">Export Count Report</button><button type="button" class="btn btn-outline" id="stockCountCancel">Cancel</button><button type="button" class="btn btn-gold" id="stockCountApply" disabled>Apply Reconciliation</button></div></div>
+    <div class="waybill-footer"><span id="stockCountFooter">No stock changes have been applied.</span><div class="dialog-actions"><button type="button" class="btn btn-outline" id="stockCountExportBtn">Export Count Report</button><button type="button" class="btn btn-outline" id="stockCountCancel">Cancel</button><button type="button" class="btn btn-outline" id="stockCountApply" disabled>Stock changes via Stock In / Out only</button></div></div>
   </dialog>
   <dialog id="historyDialog" class="wide-dialog">
     <div class="waybill-header"><div class="waybill-brand-icon">↕</div><div class="waybill-heading"><p class="eyebrow">ORENZO INVENTORY PRO · AUDIT</p><h2>Stock Movement History</h2><p id="historySummary">Recent stock movements</p></div><button type="button" class="close-btn" id="historyClose">×</button></div>
@@ -235,7 +235,7 @@
       <div class="form-grid"><label>Unit selling price (₱)<input id="salePrice" type="number" min="0" step="0.01" required></label><label>Unit purchase cost (₱)<input id="saleCost" type="number" min="0" step="0.01" required></label></div>
       <div class="sale-preview"><div><span>Sale total</span><strong id="saleTotalPreview">₱0.00</strong></div><div><span>Estimated gross profit</span><strong id="saleProfitPreview">₱0.00</strong></div><small id="saleStockPreview">Current stock: —</small></div>
       <label>Reference / Note<input id="saleReference" placeholder="Receipt number / customer reference (optional)"></label>
-      <div class="dialog-actions"><button type="button" class="btn btn-outline" id="recordSaleCancel">Cancel</button><button type="submit" class="btn btn-gold" id="recordSaleSubmit">Confirm Sale & Deduct Stock</button></div>
+      <div class="dialog-actions"><button type="button" class="btn btn-outline" id="recordSaleCancel">Cancel</button><button type="submit" class="btn btn-gold" id="recordSaleSubmit">Save Sales Record</button></div>
     </form>
   </dialog>
   <dialog id="barcodeScannerDialog" class="wide-dialog">
