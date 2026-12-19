@@ -112,7 +112,7 @@ function openProduct(p=null){
  const preferred=p?.category||(lastCategory||"Cheese");
  refreshProductCategoryOptions(preferred);
  $("name").value=p?.name||"";$("category").value=preferred;$("barcode").value=p?.barcode||"";
- $("quantity").value=p?.quantity??0;$("reorder").value=p?.reorder??0;$("unit").value=p?.unit||"pcs";
+ // On-hand quantity is changed only by Stock In / Stock Out.$("reorder").value=p?.reorder??0;$("unit").value=p?.unit||"pcs";
  $("expiry").value=p?.expiry||"";$("notes").value=p?.notes||"";$("purchaseCost").value=p?.purchase_cost??"";$("sellingPrice").value=p?.selling_price??"";$("productDialog").showModal();
  $("name").focus();
 }
@@ -161,7 +161,7 @@ $("productForm").onsubmit=async e=>{
  if(cloudSyncBusy){alert("May ongoing cloud save. Maghintay muna.");return;}
  const id=$("productId").value||crypto.randomUUID();
  const selectedCategory=$("category").value;
- const p={id,name:$("name").value.trim(),category:selectedCategory,barcode:$("barcode").value.trim(),quantity:Number($("quantity").value),reorder:Number($("reorder").value),unit:$("unit").value,expiry:$("expiry").value,notes:$("notes").value.trim(),purchase_cost:$("purchaseCost").value===""?"":Number($("purchaseCost").value),selling_price:$("sellingPrice").value===""?"":Number($("sellingPrice").value)};
+ const p={id,name:$("name").value.trim(),category:selectedCategory,barcode:$("barcode").value.trim(),quantity:(products.find(x=>String(x.id)===String(id))?.quantity??0),reorder:Number($("reorder").value),unit:$("unit").value,expiry:$("expiry").value,notes:$("notes").value.trim(),purchase_cost:$("purchaseCost").value===""?"":Number($("purchaseCost").value),selling_price:$("sellingPrice").value===""?"":Number($("sellingPrice").value)};
  const index=products.findIndex(x=>String(x.id)===String(id));
  const previous=index>=0?{...products[index]}:null;
  localStorage.setItem(LAST_CATEGORY_KEY,selectedCategory);
@@ -299,10 +299,10 @@ $("csvFile").onchange=async e=>{
  const file=e.target.files[0];if(!file)return;const rows=parseCSV(await file.text());
  if(rows.length<2){alert("CSV file has no product rows.");return;}
  const headers=rows[0].map(x=>x.trim().toLowerCase());
- if(!["name","category","quantity"].every(k=>headers.includes(k))){alert("CSV needs name, category, quantity columns.");e.target.value="";return;}
+ if(!["name","category"].every(k=>headers.includes(k))){alert("CSV needs name and category columns. Quantity is controlled by Stock In / Stock Out.");e.target.value="";return;}
  let added=0;rows.slice(1).filter(r=>r.some(Boolean)).forEach(row=>{
   const o={};headers.forEach((h,i)=>o[h]=row[i]??"");
-  products.push({id:crypto.randomUUID(),name:o.name,category:o.category||"Uncategorized",unit:o.unit||"pcs",quantity:Number(o.quantity)||0,reorder:Number(o.reorder)||0,barcode:o.barcode||"",expiry:o.expiry||"",notes:o.notes||""});added++;
+  products.push({id:crypto.randomUUID(),name:o.name,category:o.category||"Uncategorized",unit:o.unit||"pcs",quantity:0,reorder:Number(o.reorder)||0,barcode:o.barcode||"",expiry:o.expiry||"",notes:o.notes||""});added++;
  });
  save();alert(`${added} product(s) imported.`);e.target.value="";
 };
@@ -991,25 +991,14 @@ $("recordSaleForm").onsubmit=async e=>{
  const p=products.find(x=>String(x.id)===$("saleProduct").value);
  const qty=Number($("saleQty").value),price=Number($("salePrice").value),cost=Number($("saleCost").value);
  if(!p||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0||!Number.isFinite(cost)||cost<0){alert("Check product, quantity, selling price and purchase cost.");return;}
- if(qty>Number(p.quantity)){alert("Insufficient stock. Available: "+p.quantity+" "+p.unit);return;}
- if(!confirm("Confirm sale?\nProduct: "+p.name+"\nQuantity: "+qty+" "+p.unit+"\nTotal: "+money(qty*price)+"\nEstimated gross profit: "+money(qty*(price-cost))+"\n\nThis will deduct stock and save a sales record."))return;
- const previous=Number(p.quantity)||0,subtotal=qty*price,reference=$("saleReference").value.trim();
+ const subtotal=qty*price,reference=$("saleReference").value.trim();
+ if(!confirm("Record this sale?\nProduct: "+p.name+"\nQuantity: "+qty+" "+p.unit+"\nTotal: "+money(subtotal)+"\nEstimated gross profit: "+money(qty*(price-cost))+"\n\nThis saves the sales record only. Use Stock Out separately to deduct inventory."))return;
  $("recordSaleSubmit").disabled=true;$("recordSaleSubmit").textContent="Saving sale…";
  const {data:order,error:orderError}=await cloudClient.from("sales_orders").insert({user_id:currentCloudUser.id,order_number:reference||null,status:"completed",subtotal,discount:0,total:subtotal,notes:reference,sold_at:new Date().toISOString(),created_by:currentCloudUser.id}).select("id").single();
- if(orderError){alert("Hindi na-save ang sale: "+orderError.message);$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";return;}
+ if(orderError){alert("Hindi na-save ang sale: "+orderError.message);$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Save Sales Record";return;}
  const {error:itemError}=await cloudClient.from("sales_order_items").insert({user_id:currentCloudUser.id,order_id:order.id,product_id:String(p.id),product_name:p.name,quantity:qty,unit:p.unit,unit_cost:cost,unit_price:price,line_total:subtotal});
- if(itemError){await cloudClient.from("sales_orders").delete().eq("user_id",currentCloudUser.id).eq("id",order.id);alert("Hindi na-save ang sale item: "+itemError.message);$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";return;}
- p.quantity=previous-qty;
- const ok=await syncCloudInventory();
- if(!ok){
-  p.quantity=previous;localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
-  await cloudClient.from("sales_order_items").delete().eq("user_id",currentCloudUser.id).eq("order_id",order.id);
-  await cloudClient.from("sales_orders").delete().eq("user_id",currentCloudUser.id).eq("id",order.id);
-  alert("Stock sync failed. Sale record was rolled back; inventory quantity restored.");
-  $("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";return;
- }
- await recordStockMovements([{product_id:p.id,product_name:p.name,movement_type:"stock_out",quantity:qty,previous_quantity:previous,new_quantity:p.quantity,unit:p.unit,reference:reference||("Sale "+order.id.slice(0,8)),notes:"Recorded sale"}]);
- $("recordSaleDialog").close();$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Confirm Sale & Deduct Stock";
+ if(itemError){await cloudClient.from("sales_orders").delete().eq("user_id",currentCloudUser.id).eq("id",order.id);alert("Hindi na-save ang sale item: "+itemError.message);$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Save Sales Record";return;}
+ // Sales records do not modify inventory. Use Stock Out for quantity deductions.
  await refreshExecutiveAnalytics();await loadSalesHistory();
  alert("Sale recorded and inventory updated successfully.");
 };
@@ -1314,7 +1303,7 @@ function stockCountUpdateSummary(){
  $("stockCountTouched").textContent=entered.length+" / "+stockCountSnapshot.length;
  $("stockCountVariance").textContent=changed.length.toLocaleString();
  $("stockCountNet").textContent=(net>0?"+":"")+net.toLocaleString();
- $("stockCountApply").disabled=!changed.length||!currentCloudUser;
+ $("stockCountApply").disabled=true;
  $("stockCountFooter").textContent=changed.length
   ? changed.length+" product(s) have count variances · "+Math.abs(changed.reduce((sum,r)=>sum+Math.abs(r.variance),0)).toLocaleString()+" total units difference"
   : "No stock changes have been applied.";
@@ -1353,28 +1342,5 @@ $("stockCountExportBtn").onclick=()=>{
  link.href=url;link.download="orenzo-stock-count-"+new Date().toISOString().slice(0,10)+".csv";
  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
 };
-$("stockCountApply").onclick=async()=>{
- if(!currentCloudUser){alert("Cloud login required.");return;}
- const rows=stockCountRead().filter(r=>r.counted!==null&&Number.isFinite(r.counted));
- if(rows.some(r=>r.counted<0||!Number.isInteger(r.counted))){alert("Physical counts must be whole numbers of zero or greater.");return;}
- const changed=rows.filter(r=>r.variance!==0);
- if(!changed.length){alert("Walang stock variance na kailangang i-apply.");return;}
- const totalDiff=changed.reduce((sum,r)=>sum+Math.abs(r.variance),0);
- const ref="COUNT-"+new Date().toISOString().replace(/[-:T.Z]/g,"").slice(0,14);
- if(!confirm("Apply stock count reconciliation?\n\nProducts to adjust: "+changed.length+"\nTotal units difference: "+totalDiff+"\n\nOnly products with variances will be updated. This action will be recorded in Stock History."))return;
- const before=changed.map(r=>({id:r.id,quantity:products.find(p=>String(p.id)===String(r.id))?.quantity}));
- changed.forEach(r=>{const p=products.find(x=>String(x.id)===String(r.id));if(p)p.quantity=r.counted;});
- $("stockCountApply").disabled=true;$("stockCountApply").textContent="Saving…";
- const ok=await syncCloudInventory();
- if(!ok){
-  before.forEach(b=>{const p=products.find(x=>String(x.id)===String(b.id));if(p)p.quantity=b.quantity;});
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(products));render();
-  $("stockCountApply").disabled=false;$("stockCountApply").textContent="Apply Reconciliation";return;
- }
- const audit=changed.map(r=>({product_id:r.id,product_name:r.name,movement_type:"stock_adjustment",quantity:Math.abs(r.variance),previous_quantity:r.system,new_quantity:r.counted,unit:r.unit,reference:ref,notes:"Physical stock count reconciliation"}));
- const auditOk=await recordStockMovements(audit);
- $("stockCountApply").textContent="Apply Reconciliation";
- $("stockCountDialog").close();
- alert("Stock reconciliation saved. "+changed.length+" product(s) adjusted; "+totalDiff+" total units difference."+(!auditOk?"\nNote: stock was saved, but one or more audit records could not be written.":""));
- await loadStockHistory();
-};
+$("stockCountApply").onclick=()=>{alert("Stock quantity can only be changed through Stock In or Stock Out. Use the physical count as a reference, then record the confirmed variance through Stock In / Stock Out.");};
+
