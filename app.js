@@ -143,9 +143,6 @@ document.addEventListener("keydown",e=>{
   if(typing)return;
   e.preventDefault();openProduct();return;
  }
- if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="q"&&$("productDialog").open){
-  e.preventDefault();$("quantity").focus();$("quantity").select();return;
- }
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==="s"&&$("productDialog").open){
   e.preventDefault();
   const form=$("productForm");
@@ -1000,7 +997,7 @@ $("recordSaleForm").onsubmit=async e=>{
  if(itemError){await cloudClient.from("sales_orders").delete().eq("user_id",currentCloudUser.id).eq("id",order.id);alert("Hindi na-save ang sale item: "+itemError.message);$("recordSaleSubmit").disabled=false;$("recordSaleSubmit").textContent="Save Sales Record";return;}
  // Sales records do not modify inventory. Use Stock Out for quantity deductions.
  await refreshExecutiveAnalytics();await loadSalesHistory();
- alert("Sale recorded and inventory updated successfully.");
+ alert("Sale recorded successfully. Inventory quantity was not changed; use Stock Out separately if stock needs to be deducted.");
 };
 
 
