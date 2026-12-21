@@ -2176,3 +2176,15 @@ input,select,textarea{accent-color:#b98a31}
   .top-actions .tools-menu-trigger{font-size:8px!important}
   .top-actions #addProductBtn{font-size:8px!important}
 }
+
+/* MOBILE SIDEBAR NAV HOTFIX */
+@media screen and (max-width:760px){
+html body{padding-left:68px!important;padding-right:0!important;padding-bottom:10px!important;overflow-x:hidden!important}
+html body nav.bottom-nav{position:fixed!important;inset:0 auto 0 0!important;width:64px!important;min-width:64px!important;max-width:64px!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;margin:0!important;padding:10px 5px!important;box-sizing:border-box!important;display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;justify-content:center!important;gap:8px!important;transform:none!important;border:1px solid #e8e3d8!important;border-left:0!important;border-radius:0 13px 13px 0!important;background:#fffdf8!important;box-shadow:5px 0 22px rgba(20,28,40,.09)!important;z-index:99999!important;overflow:visible!important}
+html body nav.bottom-nav>button.bottom-nav-item{position:relative!important;display:flex!important;flex:0 0 62px!important;width:100%!important;min-width:0!important;max-width:none!important;height:62px!important;min-height:62px!important;max-height:62px!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:4px!important;margin:0!important;padding:5px 1px!important;border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;font-size:8px!important;line-height:1.1!important;white-space:normal!important;text-align:center!important}
+html body nav.bottom-nav>button.bottom-nav-item.active{background:#fff3d4!important;color:#805b10!important;box-shadow:inset 0 0 0 1px #efdfb8!important}
+html body nav.bottom-nav>button.bottom-nav-item .nav-icon{display:flex!important;width:21px!important;height:21px!important;flex:0 0 21px!important;align-items:center!important;justify-content:center!important;margin:0!important;font-size:19px!important;line-height:1!important}
+html body nav.bottom-nav>button.bottom-nav-item .nav-icon svg{width:19px!important;height:19px!important}
+html body nav.bottom-nav>button.nav-toggle{display:none!important}
+html body .topbar,html body .shell{min-width:0!important;max-width:100%!important}
+}
