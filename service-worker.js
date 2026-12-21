@@ -1,4 +1,4 @@
-const CACHE_NAME = "orenzo-inventory-pwa-v11-waybill-xls-support-20261205";
+const CACHE_NAME = "orenzo-inventory-pwa-v12-mobile-sidebar-hotfix-20261221";
 const APP_SHELL = [
   "./",
   "./index.html",
