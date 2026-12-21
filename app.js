@@ -112,7 +112,8 @@ function openProduct(p=null){
  const preferred=p?.category||(lastCategory||"Cheese");
  refreshProductCategoryOptions(preferred);
  $("name").value=p?.name||"";$("category").value=preferred;$("barcode").value=p?.barcode||"";
- // On-hand quantity is changed only by Stock In / Stock Out.$("reorder").value=p?.reorder??0;$("unit").value=p?.unit||"pcs";
+ // On-hand quantity is changed only by Stock In / Stock Out.
+ $("reorder").value=p?.reorder??5;$("unit").value=p?.unit||"pcs";
  $("expiry").value=p?.expiry||"";$("notes").value=p?.notes||"";$("purchaseCost").value=p?.purchase_cost??"";$("sellingPrice").value=p?.selling_price??"";$("productDialog").showModal();
  $("name").focus();
 }
